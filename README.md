@@ -24,7 +24,7 @@ Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 ## Limites conhecidos
 
 - O Android não deixa um app capturar o áudio de outras chamadas (Meet, Zoom, Teams). A transcrição usa o microfone: em chamadas, use o viva-voz.
-- O reconhecimento de voz do Android reinicia a cada pausa longa; em alguns aparelhos isso toca um bipe curto.
+- No Android 13+, a transcrição é contínua: o app mantém o microfone aberto e passa o áudio direto ao reconhecimento de voz, sem bipes. Em versões mais antigas (ou se o serviço de voz não aceitar esse modo), ela funciona em ciclos e o app silencia os sons de mídia, sistema e notificação enquanto transcreve.
 - A qualidade depende do serviço de voz instalado (normalmente o do Google). Para funcionar offline, baixe o pacote de português em *Configurações do Android › Reconhecimento de voz*.
 
 ## Tecnologia
