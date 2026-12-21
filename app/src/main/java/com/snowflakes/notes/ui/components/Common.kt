@@ -88,3 +88,37 @@ fun copyText(context: Context, text: String) {
     cm.setPrimaryClip(ClipData.newPlainText("Notas", text))
     Toast.makeText(context, "Copiado", Toast.LENGTH_SHORT).show()
 }
+
+const val CLAUDE_PACKAGE = "com.anthropic.claude"
+
+/**
+ * Envia o texto para o app Claude (usa o plano da pessoa, sem chave de API).
+ * O texto também vai para a área de transferência, caso o app não preencha a mensagem sozinho.
+ */
+fun sendToClaudeApp(context: Context, text: String) {
+    val cm = context.getSystemService(ClipboardManager::class.java)
+    cm.setPrimaryClip(ClipData.newPlainText("Prompt para o Claude", text))
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    try {
+        context.startActivity(Intent(send).setPackage(CLAUDE_PACKAGE))
+        Toast.makeText(context, "Enviado ao Claude. Se o texto não aparecer, é só colar.", Toast.LENGTH_LONG).show()
+    } catch (e: android.content.ActivityNotFoundException) {
+        Toast.makeText(
+            context,
+            "App Claude não encontrado. O texto foi copiado; escolha onde colar.",
+            Toast.LENGTH_LONG,
+        ).show()
+        context.startActivity(Intent.createChooser(send, "Enviar para"))
+    }
+}
+
+/** Texto atual da área de transferência, ou null. */
+fun readClipboard(context: Context): String? {
+    val cm = context.getSystemService(ClipboardManager::class.java)
+    val clip = cm.primaryClip ?: return null
+    if (clip.itemCount == 0) return null
+    return clip.getItemAt(0).coerceToText(context)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+}

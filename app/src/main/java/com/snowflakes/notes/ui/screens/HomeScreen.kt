@@ -103,9 +103,10 @@ fun HomeScreen(
                 item {
                     Card(Modifier.fillMaxWidth().padding(16.dp).clickable(onClick = openSettings)) {
                         Column(Modifier.padding(16.dp)) {
-                            Text("Configure a IA", style = MaterialTheme.typography.titleSmall)
+                            Text("IA pelo app Claude", style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "Adicione sua chave da API da Anthropic para gerar notas e conversar com suas reuniões.",
+                                "Sem chave de API, as notas e perguntas vão para o app Claude e usam o seu plano. " +
+                                    "Se tiver uma chave da API, adicione em Configurações para gerar tudo aqui dentro.",
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }

@@ -17,8 +17,9 @@ Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 ## Como usar
 
 1. Baixe o APK do último build em *Actions › Android build › snowflakes-debug-apk*, ou compile com `./gradlew assembleDebug`.
-2. Em **Configurações**, cole uma chave da API da Anthropic (console.anthropic.com). Ela fica só no aparelho.
-3. Toque em **Nova nota**, depois em **Transcrever**. Ao final, **Gerar notas com IA**.
+2. Toque em **Nova nota**, depois em **Transcrever**.
+3. Ao final, toque em **Enviar para o Claude**: o app Claude abre com suas notas, a transcrição e o template, e usa o seu plano. Copie a resposta e toque em **Colar resposta** para guardar as notas no app.
+4. Opcional: com uma chave da API da Anthropic (console.anthropic.com) em **Configurações**, as notas e o chat são gerados dentro do app.
 
 ## Limites conhecidos
 

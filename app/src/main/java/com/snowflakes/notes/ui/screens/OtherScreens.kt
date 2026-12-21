@@ -357,7 +357,7 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
             OutlinedTextField(
                 value = apiKey,
                 onValueChange = { apiKey = it; saved = false },
-                label = { Text("Chave da API da Anthropic") },
+                label = { Text("Chave da API da Anthropic (opcional)") },
                 placeholder = { Text("sk-ant-…") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
@@ -365,7 +365,9 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                "Crie uma chave em console.anthropic.com. Ela fica salva só neste aparelho e é usada para chamar o Claude direto daqui.",
+                "Opcional. Sem chave, o app manda notas, transcrição e perguntas para o app Claude, usando o seu plano. " +
+                    "Com uma chave da API (console.anthropic.com, cobrada à parte do plano), as notas são geradas aqui dentro. " +
+                    "A chave fica salva só neste aparelho.",
                 style = MaterialTheme.typography.bodySmall,
             )
             OutlinedTextField(

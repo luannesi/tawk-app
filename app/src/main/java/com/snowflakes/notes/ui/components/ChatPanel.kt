@@ -75,6 +75,9 @@ fun ChatPanel(
     val messages by remember(scope, scopeId) { repo.chat(scope, scopeId) }.collectAsState(initial = emptyList())
     val thinking by repo.thinking.collectAsState()
     val busy = "$scope:$scopeId" in thinking
+    val settings by repo.settings.settings.collectAsState(initial = null)
+    val hasKey = !settings?.apiKey.isNullOrBlank()
+    val context = LocalContext.current
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -87,7 +90,15 @@ fun ChatPanel(
         val q = text.trim()
         if (q.isEmpty() || busy) return
         input = ""
-        app.appScope.launch { repo.ask(scope, scopeId, q) }
+        if (hasKey) {
+            app.appScope.launch { repo.ask(scope, scopeId, q) }
+        } else {
+            // Sem chave de API: manda pergunta + contexto das reuniões para o app Claude.
+            app.appScope.launch {
+                val prompt = repo.askPromptForSharing(scope, scopeId, q)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { sendToClaudeApp(context, prompt) }
+            }
+        }
     }
 
     Column(modifier.fillMaxSize().imePadding()) {
@@ -100,7 +111,8 @@ fun ChatPanel(
             if (messages.isEmpty() && !busy) {
                 item {
                     Text(
-                        emptyHint,
+                        if (hasKey) emptyHint
+                        else "$emptyHint\n\nSem chave de API, a pergunta vai para o app Claude junto com o conteúdo das reuniões, e a resposta aparece lá.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

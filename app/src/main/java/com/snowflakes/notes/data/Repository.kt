@@ -1,6 +1,7 @@
 package com.snowflakes.notes.data
 
 import com.snowflakes.notes.ai.ClaudeService
+import com.snowflakes.notes.ai.Prompts
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -94,16 +95,7 @@ class Repository(
         db.chat().insert(ChatMessage(scope = scope, scopeId = scopeId, role = "user", text = question))
         _thinking.update { it + key }
         try {
-            val (meetings, description) = when (scope) {
-                ChatScope.MEETING -> listOfNotNull(db.meetings().get(scopeId)) to "uma reunião específica"
-                ChatScope.FOLDER -> db.meetings().byFolder(scopeId) to "todas as reuniões de uma pasta"
-                ChatScope.ALL -> {
-                    // Transcrições completas das mais recentes; nas mais antigas, só as notas.
-                    val all = db.meetings().recent(ALL_SCOPE_LIMIT)
-                    all.mapIndexed { i, m -> if (i < FULL_TRANSCRIPTS) m else m.copy(transcript = "") } to
-                        "as ${all.size} reuniões mais recentes; transcrição completa só nas $FULL_TRANSCRIPTS últimas"
-                }
-            }
+            val (meetings, description) = chatContext(scope, scopeId)
             val answer = try {
                 claude.ask(meetings, history, question, description)
             } catch (e: Exception) {
@@ -113,6 +105,31 @@ class Repository(
         } finally {
             _thinking.update { it - key }
         }
+    }
+
+    /** Reuniões que entram no contexto do chat e a descrição desse escopo. */
+    suspend fun chatContext(scope: ChatScope, scopeId: Long): Pair<List<Meeting>, String> = when (scope) {
+        ChatScope.MEETING -> listOfNotNull(db.meetings().get(scopeId)) to "uma reunião específica"
+        ChatScope.FOLDER -> db.meetings().byFolder(scopeId) to "todas as reuniões de uma pasta"
+        ChatScope.ALL -> {
+            // Transcrições completas das mais recentes; nas mais antigas, só as notas.
+            val all = db.meetings().recent(ALL_SCOPE_LIMIT)
+            all.mapIndexed { i, m -> if (i < FULL_TRANSCRIPTS) m else m.copy(transcript = "") } to
+                "as ${all.size} reuniões mais recentes; transcrição completa só nas $FULL_TRANSCRIPTS últimas"
+        }
+    }
+
+    /** Texto pronto para enviar ao app Claude: instruções do template + notas + transcrição. */
+    suspend fun enhancePromptForSharing(meetingId: Long, templateId: Long): String? {
+        val meeting = db.meetings().get(meetingId) ?: return null
+        val template = db.templates().get(templateId) ?: BuiltInTemplates.all.first()
+        db.meetings().setEnhanced(meetingId, meeting.enhancedNotes, template.id)
+        return Prompts.enhanceForSharing(meeting, template, settings.current().userName)
+    }
+
+    suspend fun askPromptForSharing(scope: ChatScope, scopeId: Long, question: String): String {
+        val (meetings, description) = chatContext(scope, scopeId)
+        return Prompts.askForSharing(meetings, description, question)
     }
 
     companion object {

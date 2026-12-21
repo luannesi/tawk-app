@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
+@file:OptIn(ExperimentalMaterial3Api::class, FlowPreview::class, ExperimentalLayoutApi::class)
 
 package com.snowflakes.notes.ui.screens
 
@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
@@ -80,6 +84,8 @@ import com.snowflakes.notes.ui.components.formatDateTime
 import com.snowflakes.notes.ui.components.meetingAsMarkdown
 import com.snowflakes.notes.ui.components.meetingRecipes
 import com.snowflakes.notes.ui.components.shareText
+import com.snowflakes.notes.ui.components.readClipboard
+import com.snowflakes.notes.ui.components.sendToClaudeApp
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
@@ -350,18 +356,21 @@ private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: S
 
 @Composable
 private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) -> Unit) {
-    val app = LocalContext.current.app
+    val context = LocalContext.current
+    val app = context.app
     val repo = app.repository
     val templates by repo.templates.collectAsState(initial = emptyList())
     val enhancing by repo.enhancing.collectAsState()
+    val settings by repo.settings.settings.collectAsState(initial = null)
+    val hasKey = !settings?.apiKey.isNullOrBlank()
     val busy = meeting.id in enhancing
-    val context = LocalContext.current
 
     var showAi by rememberSaveable(meeting.id) { mutableStateOf(true) }
     var editingAi by remember { mutableStateOf(false) }
     var aiDraft by remember { mutableStateOf("") }
     var templateMenu by remember { mutableStateOf(false) }
-    val selectedTemplate = templates.firstOrNull { it.id == meeting.templateId } ?: templates.firstOrNull()
+    var chosenTemplateId by rememberSaveable(meeting.id) { mutableStateOf(meeting.templateId) }
+    val selectedTemplate = templates.firstOrNull { it.id == chosenTemplateId } ?: templates.firstOrNull()
 
     fun generate(templateId: Long) {
         app.appScope.launch {
@@ -375,7 +384,27 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
         }
     }
 
+    fun sendToClaude() {
+        val template = selectedTemplate ?: return
+        app.appScope.launch {
+            val prompt = repo.enhancePromptForSharing(meeting.id, template.id) ?: return@launch
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { sendToClaudeApp(context, prompt) }
+        }
+    }
+
+    fun pasteFromClaude() {
+        val text = readClipboard(context)
+        if (text == null) {
+            Toast.makeText(context, "A área de transferência está vazia. Copie a resposta no app Claude primeiro.", Toast.LENGTH_LONG).show()
+            return
+        }
+        app.appScope.launch { repo.setEnhancedNotes(meeting.id, text) }
+        showAi = true
+        editingAi = false
+    }
+
     val hasAi = meeting.enhancedNotes.isNotBlank()
+    val hasMaterial = myNotes.isNotBlank() || meeting.transcript.isNotBlank()
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -392,11 +421,10 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
                 DropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
                     templates.forEach { t ->
                         DropdownMenuItem(
-                            text = { Text(t.name) },
+                            text = { Text(if (t.id == selectedTemplate?.id) "✓ ${t.name}" else t.name) },
                             onClick = {
                                 templateMenu = false
-                                generate(t.id)
-                                showAi = true
+                                chosenTemplateId = t.id
                             },
                         )
                     }
@@ -430,7 +458,12 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
                     onValueChange = onNotesChange,
                     modifier = Modifier.fillMaxSize(),
                     placeholder = {
-                        Text("Escreva notas soltas durante a reunião. Depois, a IA junta tudo com a transcrição.")
+                        Text(
+                            if (hasKey) "Escreva notas soltas durante a reunião. Depois, a IA junta tudo com a transcrição."
+                            else "Escreva notas soltas durante a reunião. Depois, toque em Enviar para o Claude: " +
+                                "o app Claude recebe suas notas, a transcrição e o template. Copie a resposta e " +
+                                "toque em Colar resposta para salvar aqui."
+                        )
                     },
                     colors = transparentFieldColors(),
                 )
@@ -438,29 +471,41 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
         }
 
         if (!busy) {
-            Row(
+            FlowRow(
                 Modifier.fillMaxWidth().padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (hasAi && showAi) {
-                    if (editingAi) {
-                        TextButton(onClick = { editingAi = false }) { Text("Cancelar") }
-                        Button(onClick = {
-                            app.appScope.launch { repo.setEnhancedNotes(meeting.id, aiDraft) }
-                            editingAi = false
-                        }) { Text("Salvar") }
-                    } else {
-                        TextButton(onClick = { aiDraft = meeting.enhancedNotes; editingAi = true }) { Text("Editar") }
-                        OutlinedButton(onClick = { selectedTemplate?.let { generate(it.id) } }) { Text("Gerar de novo") }
-                    }
+                if (hasAi && showAi && editingAi) {
+                    TextButton(onClick = { editingAi = false }) { Text("Cancelar") }
+                    Button(onClick = {
+                        app.appScope.launch { repo.setEnhancedNotes(meeting.id, aiDraft) }
+                        editingAi = false
+                    }) { Text("Salvar") }
                 } else {
-                    Button(
-                        onClick = { selectedTemplate?.let { generate(it.id); showAi = true } },
-                        enabled = selectedTemplate != null &&
-                            (myNotes.isNotBlank() || meeting.transcript.isNotBlank()),
-                    ) {
-                        Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp))
-                        Text(if (hasAi) " Gerar de novo" else " Gerar notas com IA")
+                    if (hasAi && showAi) {
+                        TextButton(onClick = { aiDraft = meeting.enhancedNotes; editingAi = true }) { Text("Editar") }
+                    }
+                    TextButton(onClick = { pasteFromClaude() }) {
+                        Icon(Icons.Default.ContentPaste, null, Modifier.size(18.dp))
+                        Text(" Colar resposta")
+                    }
+                    if (hasKey) {
+                        OutlinedButton(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
+                            Text("Enviar para o Claude")
+                        }
+                        Button(
+                            onClick = { selectedTemplate?.let { generate(it.id); showAi = true } },
+                            enabled = selectedTemplate != null && hasMaterial,
+                        ) {
+                            Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp))
+                            Text(if (hasAi) " Gerar de novo" else " Gerar notas")
+                        }
+                    } else {
+                        Button(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
+                            Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp))
+                            Text(" Enviar para o Claude")
+                        }
                     }
                 }
             }
