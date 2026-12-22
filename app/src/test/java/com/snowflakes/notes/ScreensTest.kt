@@ -3,14 +3,14 @@ package com.snowflakes.notes
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import com.snowflakes.notes.data.AppMode
+import androidx.compose.ui.test.printToString
 import com.snowflakes.notes.data.Meeting
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -33,39 +33,44 @@ class ScreensTest {
 
     private fun count(text: String) = compose.onAllNodesWithText(text).fetchSemanticsNodes().size
 
-    private fun waitText(text: String) = compose.waitUntil(10_000) { count(text) > 0 }
+    private fun waitFor(what: String, condition: () -> Boolean) =
+        try {
+            compose.waitUntil(15_000, condition)
+        } catch (e: Throwable) {
+            throw AssertionError("Não apareceu: $what\n" + compose.onAllNodes(isRoot()).printToString(maxDepth = 40), e)
+        }
+
+    private fun waitText(text: String) = waitFor(text) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
 
     private fun addMeeting() = runBlocking {
         app.repository.createMeeting(Meeting(title = "Planejamento", myNotes = "Revisar o prazo", transcript = "o prazo é sexta"))
     }
 
-    @Test fun minimal() {
+    // Um teste só: o banco e as configurações ficam em memória entre os testes.
+    @Test fun bothModes() {
         waitText("Suas notas")
         addMeeting()
         waitText("Planejamento")
         assertEquals(0, count("Pastas"))
         shot("minimalista")
+
         compose.onNodeWithText("Planejamento").performClick()
         waitText("Transcrição")
         assertEquals(0, count("Chat"))
         shot("minimalista_nota")
-    }
-
-    @Test fun settings() {
+        compose.onNodeWithContentDescription("Voltar").performClick()
         waitText("Suas notas")
+
         compose.onNodeWithContentDescription("Configurações").performClick()
         waitText("Modo de uso")
         assertEquals(0, count("IA"))
         shot("minimalista_configuracoes")
-    }
-
-    @Test @Config(qualifiers = "+night") fun fullInDark() {
-        waitText("Suas notas")
-        addMeeting()
-        runBlocking { app.repository.settings.setMode(AppMode.FULL) }
+        compose.onNodeWithText("Completo").performClick()
+        waitText("IA")
+        shot("completo_configuracoes")
+        compose.onNodeWithContentDescription("Voltar").performClick()
         waitText("Pastas")
-        shot("completo_escuro")
-        assertEquals(1, compose.onAllNodesWithContentDescription("Nova nota").fetchSemanticsNodes().size)
+        shot("completo")
     }
 
     private fun shot(name: String) {

@@ -40,6 +40,7 @@ android {
     // As telas são abertas e fotografadas nos testes (app/build/screenshots).
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
