@@ -99,7 +99,7 @@ class Repository(
             val answer = try {
                 claude.ask(meetings, history, question, description)
             } catch (e: Exception) {
-                "⚠️ ${e.message ?: "Não consegui responder."}"
+                "Não consegui responder agora. ${e.message ?: ""}".trim()
             }
             db.chat().insert(ChatMessage(scope = scope, scopeId = scopeId, role = "assistant", text = answer))
         } finally {

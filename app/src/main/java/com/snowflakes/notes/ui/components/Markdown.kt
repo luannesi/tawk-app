@@ -38,7 +38,6 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
                     trimmed.startsWith("## ") -> Text(
                         inline(trimmed.removePrefix("## ")),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 10.dp),
                     )
                     trimmed.startsWith("# ") -> Text(

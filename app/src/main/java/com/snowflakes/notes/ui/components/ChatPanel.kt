@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
@@ -140,7 +140,7 @@ fun ChatPanel(
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("  Pensando…", style = MaterialTheme.typography.bodySmall)
+                        Text("  Lendo as reuniões…", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -149,7 +149,7 @@ fun ChatPanel(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            recipes.forEach { r -> AssistChip(onClick = { send(r.prompt) }, label = { Text(r.label) }, enabled = !busy) }
+            recipes.forEach { r -> AssistChip(onClick = { send(r.prompt) }, label = { Text(r.label) }, enabled = !busy, shape = androidx.compose.foundation.shape.CircleShape) }
             if (messages.isNotEmpty()) {
                 TextButton(onClick = { app.appScope.launch { repo.clearChat(scope, scopeId) } }) { Text("Limpar") }
             }
@@ -163,7 +163,7 @@ fun ChatPanel(
                 maxLines = 4,
             )
             IconButton(onClick = { send(input) }, enabled = input.isNotBlank() && !busy) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Enviar")
+                Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = "Enviar")
             }
         }
     }

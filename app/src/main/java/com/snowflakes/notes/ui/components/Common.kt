@@ -47,7 +47,7 @@ fun MeetingRow(meeting: Meeting, onClick: () -> Unit) {
                 append(formatDateTime(meeting.startedAt ?: meeting.createdAt))
                 if (preview != null) append(" · ").append(preview)
             },
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

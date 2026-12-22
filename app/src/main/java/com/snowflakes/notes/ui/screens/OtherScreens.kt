@@ -16,11 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,8 +69,9 @@ import kotlinx.coroutines.launch
 private fun BackTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
     TopAppBar(
         title = { Text(title) },
-        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") } },
+        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar") } },
         actions = { actions() },
+        colors = com.snowflakes.notes.ui.components.appTopBarColors(),
     )
 }
 
@@ -83,6 +84,7 @@ fun SearchScreen(onBack: () -> Unit, openMeeting: (Long) -> Unit) {
     val results by remember(query) {
         if (query.isBlank()) flowOf(emptyList<Meeting>()) else repo.search(query)
     }.collectAsState(initial = emptyList())
+    val recent by repo.meetings.collectAsState(initial = emptyList())
 
     Scaffold(topBar = { BackTopBar("Buscar", onBack) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -94,9 +96,18 @@ fun SearchScreen(onBack: () -> Unit, openMeeting: (Long) -> Unit) {
                 singleLine = true,
             )
             if (query.isNotBlank() && results.isEmpty()) {
-                Text("Nada encontrado.", Modifier.padding(16.dp))
+                Text(
+                    "Nada encontrado para \"${query.trim()}\". Tente outra palavra ou o nome de um participante.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp),
+                )
             }
             LazyColumn {
+                if (query.isBlank()) {
+                    item { com.snowflakes.notes.ui.components.SectionLabel("Recentes") }
+                    items(recent.take(8), key = { "r${it.id}" }) { m -> MeetingRow(m) { openMeeting(m.id) } }
+                }
                 items(results, key = { it.id }) { m ->
                     MeetingRow(m) { openMeeting(m.id) }
                     snippet(m, query)?.let {
@@ -156,7 +167,7 @@ fun FoldersScreen(onBack: () -> Unit, openFolder: (Long) -> Unit) {
     Scaffold(
         topBar = { BackTopBar("Pastas", onBack) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { creating = true }) { Icon(Icons.Default.Add, "Nova pasta") }
+            FloatingActionButton(onClick = { creating = true }, shape = androidx.compose.foundation.shape.CircleShape, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) { Icon(Icons.Outlined.Add, "Nova pasta") }
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
@@ -173,10 +184,10 @@ fun FoldersScreen(onBack: () -> Unit, openFolder: (Long) -> Unit) {
                     Modifier.fillMaxWidth().clickable { openFolder(f.id) }.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Default.Folder, null)
+                    Icon(Icons.Outlined.Folder, null)
                     Text(f.name, Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
-                    IconButton(onClick = { editing = f }) { Icon(Icons.Default.Edit, "Renomear") }
-                    IconButton(onClick = { deleting = f }) { Icon(Icons.Default.Delete, "Excluir") }
+                    IconButton(onClick = { editing = f }) { Icon(Icons.Outlined.Edit, "Renomear") }
+                    IconButton(onClick = { deleting = f }) { Icon(Icons.Outlined.Delete, "Excluir") }
                 }
                 HorizontalDivider()
             }
@@ -265,8 +276,8 @@ fun TemplatesScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = { BackTopBar("Templates", onBack) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { editing = NoteTemplate(name = "", instructions = "") }) {
-                Icon(Icons.Default.Add, "Novo template")
+            FloatingActionButton(onClick = { editing = NoteTemplate(name = "", instructions = "") }, shape = androidx.compose.foundation.shape.CircleShape, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                Icon(Icons.Outlined.Add, "Novo template")
             }
         },
     ) { padding ->
@@ -381,12 +392,12 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
             Text("Idioma da transcrição", style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 languages.take(2).forEach { (code, label) ->
-                    FilterChip(selected = language == code, onClick = { language = code; saved = false }, label = { Text(label) })
+                    com.snowflakes.notes.ui.components.AppFilterChip(selected = language == code, label = label, onClick = { language = code; saved = false })
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 languages.drop(2).forEach { (code, label) ->
-                    FilterChip(selected = language == code, onClick = { language = code; saved = false }, label = { Text(label) })
+                    com.snowflakes.notes.ui.components.AppFilterChip(selected = language == code, label = label, onClick = { language = code; saved = false })
                 }
             }
 
@@ -395,7 +406,7 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
                     repo.settings.save(Settings(apiKey = apiKey, language = language, userName = userName))
                     saved = true
                 }
-            }) { Text(if (saved) "Salvo ✓" else "Salvar") }
+            }) { Text(if (saved) "Salvo" else "Salvar") }
 
             HorizontalDivider()
             TextButton(onClick = openTemplates) { Text("Gerenciar templates de notas") }

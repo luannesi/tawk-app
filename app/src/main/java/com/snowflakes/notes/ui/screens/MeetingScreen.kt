@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,17 +24,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -47,7 +50,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -78,6 +80,7 @@ import com.snowflakes.notes.data.ChatScope
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.recording.RecordingManager
 import com.snowflakes.notes.ui.components.ChatPanel
+import com.snowflakes.notes.ui.components.ChoiceRow
 import com.snowflakes.notes.ui.components.MarkdownText
 import com.snowflakes.notes.ui.components.copyText
 import com.snowflakes.notes.ui.components.formatDateTime
@@ -170,16 +173,17 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar") }
                 },
                 title = {},
+                colors = com.snowflakes.notes.ui.components.appTopBarColors(),
                 actions = {
-                    IconButton(onClick = { shareDialog = true }) { Icon(Icons.Default.Share, "Compartilhar") }
+                    IconButton(onClick = { shareDialog = true }) { Icon(Icons.Outlined.Share, "Compartilhar") }
                     IconButton(onClick = {
                         meeting?.let { copyText(context, meetingAsMarkdown(it.copy(title = title, myNotes = myNotes), false)) }
-                    }) { Icon(Icons.Default.ContentCopy, "Copiar") }
+                    }) { Icon(Icons.Outlined.ContentCopy, "Copiar") }
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Mais") }
+                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Outlined.MoreVert, "Mais") }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(text = { Text("Mover para pasta") }, onClick = { menuOpen = false; folderDialog = true })
                             DropdownMenuItem(text = { Text("Participantes") }, onClick = { menuOpen = false; attendeesDialog = true })
@@ -272,12 +276,12 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
             title = { Text("Mover para pasta") },
             text = {
                 Column {
-                    TextButton(onClick = { app.appScope.launch { repo.moveToFolder(meetingId, null) }; folderDialog = false }) {
-                        Text(if (m.folderId == null) "✓ Sem pasta" else "Sem pasta")
+                    ChoiceRow("Sem pasta", m.folderId == null) {
+                        app.appScope.launch { repo.moveToFolder(meetingId, null) }; folderDialog = false
                     }
                     folders.forEach { f ->
-                        TextButton(onClick = { app.appScope.launch { repo.moveToFolder(meetingId, f.id) }; folderDialog = false }) {
-                            Text(if (m.folderId == f.id) "✓ ${f.name}" else f.name)
+                        ChoiceRow(f.name, m.folderId == f.id) {
+                            app.appScope.launch { repo.moveToFolder(meetingId, f.id) }; folderDialog = false
                         }
                     }
                     if (folders.isEmpty()) Text("Crie pastas na tela inicial, em Pastas › Gerenciar.")
@@ -326,7 +330,8 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
 
 @Composable
 private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: String, onToggle: () -> Unit) {
-    Surface(tonalElevation = 3.dp) {
+    Column {
+        HorizontalDivider()
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).imePadding(),
             verticalAlignment = Alignment.CenterVertically,
@@ -344,10 +349,13 @@ private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: S
             )
             Button(
                 onClick = onToggle,
-                colors = if (recording) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                else ButtonDefaults.buttonColors(),
+                modifier = Modifier.heightIn(min = 44.dp),
+                colors = if (recording) ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.error,
+                ) else ButtonDefaults.buttonColors(),
             ) {
-                Icon(if (recording) Icons.Default.Stop else Icons.Default.Mic, null, Modifier.size(18.dp))
+                Icon(if (recording) Icons.Outlined.Stop else Icons.Outlined.Mic, null, Modifier.size(18.dp))
                 Text(if (recording) " Parar" else " Transcrever")
             }
         }
@@ -412,8 +420,8 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (hasAi) {
-                FilterChip(selected = showAi, onClick = { showAi = true; editingAi = false }, label = { Text("Notas da IA") })
-                FilterChip(selected = !showAi, onClick = { showAi = false }, label = { Text("Minhas notas") })
+                com.snowflakes.notes.ui.components.AppFilterChip(selected = showAi, label = "Notas da IA", onClick = { showAi = true; editingAi = false })
+                com.snowflakes.notes.ui.components.AppFilterChip(selected = !showAi, label = "Minhas notas", onClick = { showAi = false })
             }
             Box(Modifier.weight(1f))
             Box {
@@ -421,7 +429,10 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
                 DropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
                     templates.forEach { t ->
                         DropdownMenuItem(
-                            text = { Text(if (t.id == selectedTemplate?.id) "✓ ${t.name}" else t.name) },
+                            text = { Text(t.name) },
+                            trailingIcon = {
+                                if (t.id == selectedTemplate?.id) Icon(Icons.Outlined.Check, "Selecionado", tint = MaterialTheme.colorScheme.primary)
+                            },
                             onClick = {
                                 templateMenu = false
                                 chosenTemplateId = t.id
@@ -487,23 +498,23 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
                         TextButton(onClick = { aiDraft = meeting.enhancedNotes; editingAi = true }) { Text("Editar") }
                     }
                     TextButton(onClick = { pasteFromClaude() }) {
-                        Icon(Icons.Default.ContentPaste, null, Modifier.size(18.dp))
+                        Icon(Icons.Outlined.ContentPaste, null, Modifier.size(18.dp))
                         Text(" Colar resposta")
                     }
                     if (hasKey) {
                         OutlinedButton(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
                             Text("Enviar para o Claude")
                         }
-                        Button(
+                        FilledTonalButton(
                             onClick = { selectedTemplate?.let { generate(it.id); showAi = true } },
                             enabled = selectedTemplate != null && hasMaterial,
                         ) {
-                            Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp))
+                            Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp))
                             Text(if (hasAi) " Gerar de novo" else " Gerar notas")
                         }
                     } else {
-                        Button(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
-                            Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(18.dp))
+                        FilledTonalButton(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
+                            Icon(Icons.AutoMirrored.Outlined.Send, null, Modifier.size(18.dp))
                             Text(" Enviar para o Claude")
                         }
                     }
