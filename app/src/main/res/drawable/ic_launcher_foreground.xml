@@ -1,9 +1,9 @@
-<!-- Monograma "S" em traço fino, padrão Vexo (opção A, curva clássica). -->
+<!-- Asterisco de 6 pontas como floco de neve, em traço fino (padrão Vexo). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <path
-        android:pathData="M71,40 C67,34 59,32 52,32 C42,32 36,38 37,45 C38,52 46,53 54,55 C63,57 71,59 71,66 C71,73 64,77 55,77 C47,77 40,74 37,68"
+        android:pathData="M54,32.5 L54,75.5 M72.6,43.2 L35.4,64.8 M72.6,64.8 L35.4,43.2"
         android:strokeColor="@color/icon_line"
         android:strokeWidth="5"
         android:strokeLineCap="round"
