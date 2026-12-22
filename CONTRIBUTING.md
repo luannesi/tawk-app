@@ -26,6 +26,13 @@ As mesmas regras valem para os quatro apps da família: Klip, Nyte, Lyst e Tawk.
 - Recurso novo entra no Completo. Só vai ao Minimalista se quase todo mundo precisar dele e ele funcionar sem configuração.
 - Trocar de modo nunca apaga dados nem configurações.
 
+## Nome e ícone
+
+- **Nome:** 4 letras, grafia alterada de uma palavra inglesa curta que lembra a função, com inicial diferente das já usadas. Família: Klip (clip), Nyte (night), Lyst (list), Tawk (talk) e Skan (scan).
+- **Ícone:** fundo `#0B0B0B`, a inicial em traço claro `#D9D9D6` interrompida no meio e a linha cinza `#8A9099` na mesma posição em todos (`M34 54 H74`, em 108×108, traço 4). As linhas não se encostam.
+- **Versão de uma cor:** mesmo desenho, com a linha do meio a 60%, para ícones temáticos e notificações.
+- O nome visível muda, mas o identificador interno do app nunca muda depois da primeira instalação.
+
 ## Segredos
 
 Chaves de assinatura, senhas e tokens nunca entram no repositório.
