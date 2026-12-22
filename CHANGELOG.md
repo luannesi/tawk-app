@@ -10,6 +10,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Primeiros testes automáticos: prompts, compartilhamento e telas.
 
 ### Alterado
+- O app passa a se chamar **Tawk** (antes, Snowflakes). O identificador interno não muda.
 - O APK para instalar passa a sair em "Publicar versão", assinado com a chave fixa, e não mais a cada envio de código.
 - Estrutura do repositório igual à dos outros apps da família.
 

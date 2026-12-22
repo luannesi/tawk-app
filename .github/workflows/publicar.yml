@@ -48,6 +48,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           versao=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          cp app/build/outputs/apk/release/app-release.apk "snowflakes-$versao.apk"
+          cp app/build/outputs/apk/release/app-release.apk "tawk-$versao.apk"
           awk -v v="$versao" 'index($0, "## [" v "]") == 1 {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md > notas.md
-          gh release create "v$versao" "snowflakes-$versao.apk" --target "$GITHUB_SHA" --title "Snowflakes $versao" --notes-file notas.md
+          gh release create "v$versao" "tawk-$versao.apk" --target "$GITHUB_SHA" --title "Tawk $versao" --notes-file notas.md

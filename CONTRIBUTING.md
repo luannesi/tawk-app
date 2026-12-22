@@ -1,6 +1,6 @@
 # Como desenvolver
 
-As mesmas regras valem para os quatro apps da família: Vexo, Crepúsculo, Listas e Snowflakes.
+As mesmas regras valem para os quatro apps da família: Klip, Nyte, Lyst e Tawk.
 
 ## Fluxo
 

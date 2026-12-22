@@ -1,4 +1,4 @@
-# Snowflakes
+# Tawk
 
 Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 

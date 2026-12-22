@@ -99,7 +99,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Snowflakes", style = MaterialTheme.typography.titleLarge) },
+                title = { Text("Tawk", style = MaterialTheme.typography.titleLarge) },
                 actions = {
                     IconButton(onClick = openSearch) { LineIcon(Icons.Outlined.Search, "Buscar") }
                     IconButton(onClick = openSettings) { LineIcon(Icons.Outlined.Settings, "Configurações") }
