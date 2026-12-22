@@ -150,7 +150,7 @@ fun HomeScreen(
                                 color = t.text2,
                                 modifier = Modifier.weight(1f).padding(end = Space.m),
                             )
-                            OutlinedButton(onClick = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) }) {
+                            OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) }) {
                                 Text("Conectar")
                             }
                         }

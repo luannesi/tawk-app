@@ -369,15 +369,15 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Modo de uso", style = MaterialTheme.typography.titleMedium)
+            Text("Modo de uso", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Column {
                 AppMode.entries.forEach { m ->
-                    ChoiceRow(m.label, mode == m, m.summary) { scope.launch { repo.settings.setMode(m) } }
+                    ChoiceRow(m.label, mode == m, m.summary, inset = 0.dp) { scope.launch { repo.settings.setMode(m) } }
                 }
             }
 
             if (full) {
-                Text("IA", style = MaterialTheme.typography.titleMedium)
+                Text("IA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(
                     value = apiKey,
                     onValueChange = { apiKey = it; saved = false },
@@ -403,7 +403,7 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
                 )
             }
 
-            Text("Idioma da transcrição", style = MaterialTheme.typography.titleMedium)
+            Text("Idioma da transcrição", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 languages.take(2).forEach { (code, label) ->
                     com.snowflakes.notes.ui.components.AppFilterChip(selected = language == code, label = label, onClick = { language = code; saved = false })
@@ -415,7 +415,7 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
                 }
             }
 
-            Button(onClick = {
+            Button(shape = MaterialTheme.shapes.small, onClick = {
                 scope.launch {
                     repo.settings.save(Settings(apiKey = apiKey, language = language, userName = userName))
                     saved = true
@@ -428,7 +428,7 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
             }
 
             HorizontalDivider()
-            Text("Privacidade", style = MaterialTheme.typography.titleMedium)
+            Text("Privacidade", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 "O áudio nunca é gravado em arquivo: só o texto da transcrição fica salvo, no próprio aparelho. " +
                     "Notas e transcrições só saem do celular quando você pede notas com IA, usa o chat ou compartilha.",

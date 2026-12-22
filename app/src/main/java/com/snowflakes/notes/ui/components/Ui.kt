@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.snowflakes.notes.ui.theme.AppTheme
 import com.snowflakes.notes.ui.theme.Space
@@ -67,11 +68,11 @@ fun LineIcon(icon: ImageVector, description: String?, modifier: Modifier = Modif
 
 /** Linha de escolha única com check discreto. */
 @Composable
-fun ChoiceRow(label: String, selected: Boolean, summary: String? = null, onClick: () -> Unit) {
+fun ChoiceRow(label: String, selected: Boolean, summary: String? = null, inset: Dp = Space.l, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 44.dp)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = Space.l, vertical = Space.s),
+            .padding(horizontal = inset, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

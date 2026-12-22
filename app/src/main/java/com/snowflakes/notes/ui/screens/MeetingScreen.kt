@@ -352,6 +352,7 @@ private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: S
                 modifier = Modifier.weight(1f).padding(end = 12.dp),
             )
             Button(
+                shape = MaterialTheme.shapes.small,
                 onClick = onToggle,
                 modifier = Modifier.heightIn(min = 44.dp),
                 colors = if (recording) ButtonDefaults.buttonColors(
@@ -434,7 +435,7 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
             }
             Box(Modifier.weight(1f))
             if (full) Box {
-                OutlinedButton(onClick = { templateMenu = true }) { Text(selectedTemplate?.name ?: "Template") }
+                OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { templateMenu = true }) { Text(selectedTemplate?.name ?: "Template") }
                 DropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
                     templates.forEach { t ->
                         DropdownMenuItem(
@@ -498,7 +499,7 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
             ) {
                 if (hasAi && showAi && editingAi) {
                     TextButton(onClick = { editingAi = false }) { Text("Cancelar") }
-                    Button(onClick = {
+                    Button(shape = MaterialTheme.shapes.small, onClick = {
                         app.appScope.launch { repo.setEnhancedNotes(meeting.id, aiDraft) }
                         editingAi = false
                     }) { Text("Salvar") }
@@ -511,10 +512,11 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
                         Text(" Colar resposta")
                     }
                     if (hasKey) {
-                        OutlinedButton(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
+                        OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
                             Text("Enviar para o Claude")
                         }
                         FilledTonalButton(
+                            shape = MaterialTheme.shapes.small,
                             onClick = { selectedTemplate?.let { generate(it.id); showAi = true } },
                             enabled = selectedTemplate != null && hasMaterial,
                         ) {
@@ -522,7 +524,7 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
                             Text(if (hasAi) " Gerar de novo" else " Gerar notas")
                         }
                     } else {
-                        FilledTonalButton(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
+                        FilledTonalButton(shape = MaterialTheme.shapes.small, onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
                             Icon(Icons.AutoMirrored.Outlined.Send, null, Modifier.size(18.dp))
                             Text(" Enviar para o Claude")
                         }
