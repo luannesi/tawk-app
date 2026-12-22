@@ -10,7 +10,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Primeiros testes automáticos: prompts, compartilhamento e telas.
 
 ### Alterado
-- Novo ícone: a letra "T" em duas linhas separadas, uma branca e uma cinza, com versão de uma cor para ícones temáticos.
+- Novo ícone: a letra "T" em traço claro com a linha cinza da família no meio, com versão de uma cor para ícones temáticos.
 - O app passa a se chamar **Tawk** (antes, Snowflakes). O identificador interno não muda.
 - O APK para instalar passa a sair em "Publicar versão", assinado com a chave fixa, e não mais a cada envio de código.
 - Estrutura do repositório igual à dos outros apps da família.

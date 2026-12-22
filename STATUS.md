@@ -18,4 +18,4 @@ Atualizado em 22/12/2026. Todo pull request atualiza este arquivo.
 - 22/12/2026: mesma estrutura, mesmo fluxo e mesmo padrão visual nos quatro apps.
 - 22/12/2026: dois modos em todos os apps. Instalação nova começa no Minimalista; atualização mantém o Completo.
 - 22/12/2026: o app passa de Snowflakes para Tawk. O identificador interno e o repositório não mudam.
-- 22/12/2026: ícone da família em duas linhas separadas, uma branca e uma cinza.
+- 22/12/2026: ícone da família com a inicial em traço claro e a mesma linha cinza no meio.
