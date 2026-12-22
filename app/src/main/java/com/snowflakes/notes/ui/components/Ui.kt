@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.snowflakes.notes.ui.theme.AppTheme
 import com.snowflakes.notes.ui.theme.Space
@@ -65,12 +67,19 @@ fun LineIcon(icon: ImageVector, description: String?, modifier: Modifier = Modif
 
 /** Linha de escolha única com check discreto. */
 @Composable
-fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
+fun ChoiceRow(label: String, selected: Boolean, summary: String? = null, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onClick).padding(horizontal = Space.s),
+        Modifier.fillMaxWidth().heightIn(min = 44.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = Space.l, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (summary != null) {
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = AppTheme.tokens.text2)
+            }
+        }
         if (selected) Icon(Icons.Outlined.Check, "Selecionado", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }
