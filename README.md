@@ -14,12 +14,25 @@ Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 - **Calendário**: mostra as próximas reuniões do calendário do aparelho (Google, Outlook) e cria a nota com título e participantes.
 - **Compartilhar** notas (com ou sem transcrição) para Slack, Notion, e-mail ou qualquer app, ou copiar em Markdown.
 
+## Modos de uso
+
+Instalação nova começa no **Minimalista**. Trocar de modo não apaga nada.
+
+| | Minimalista | Completo |
+|---|---|---|
+| Tela inicial | Suas notas | Mais perguntas, calendário e pastas |
+| Nota | Notas e transcrição | Mais chat, participantes e pastas |
+| Notas com IA | Pelo app Claude, template Geral | Escolha de template e chave da API opcional |
+
+## Instalar
+
+Baixe o APK em *Releases*, abra no Android e permita instalar de fontes desconhecidas.
+
 ## Como usar
 
-1. Baixe o APK do último build em *Actions › Android build › snowflakes-debug-apk*, ou compile com `./gradlew assembleDebug`.
-2. Toque em **Nova nota**, depois em **Transcrever**.
-3. Ao final, toque em **Enviar para o Claude**: o app Claude abre com suas notas, a transcrição e o template, e usa o seu plano. Copie a resposta e toque em **Colar resposta** para guardar as notas no app.
-4. Opcional: com uma chave da API da Anthropic (console.anthropic.com) em **Configurações**, as notas e o chat são gerados dentro do app.
+1. Toque em **Nova nota**, depois em **Transcrever**.
+2. Ao final, toque em **Enviar para o Claude**: o app Claude abre com suas notas, a transcrição e o template, e usa o seu plano. Copie a resposta e toque em **Colar resposta** para guardar as notas no app.
+3. Opcional, no modo Completo: com uma chave da API da Anthropic (console.anthropic.com) em **Configurações**, as notas e o chat são gerados dentro do app.
 
 ## Limites conhecidos
 
@@ -30,3 +43,17 @@ Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 ## Tecnologia
 
 Kotlin, Jetpack Compose (Material 3), Room, DataStore, Navigation Compose e o SDK oficial `anthropic-java` com o modelo `claude-opus-5-5`.
+
+## Desenvolvimento
+
+JDK 17 ou mais novo e Android SDK.
+
+```bash
+./gradlew testDebugUnitTest    # testes; imagens das telas em app/build/screenshots
+./gradlew assembleDebug   # APK de teste
+```
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): fluxo, commits e versões
+- [STATUS.md](STATUS.md): pendências e decisões
+- [CHANGELOG.md](CHANGELOG.md): o que mudou em cada versão
+- [docs/ASSINATURA.md](docs/ASSINATURA.md): chave de assinatura e publicação
