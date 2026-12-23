@@ -1,7 +1,7 @@
 package com.snowflakes.notes
 
+import br.luan.familia.AppMode
 import com.snowflakes.notes.ai.Prompts
-import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.data.BuiltInTemplates
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.data.Settings
