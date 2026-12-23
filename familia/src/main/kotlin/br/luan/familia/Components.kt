@@ -146,22 +146,9 @@ fun AppRow(
         modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = inset, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon !=
-            null
-        ) {
-            LineIcon(
-                icon,
-                null,
-                Modifier.padding(end = Space.l).size(Size.icon),
-                tint =
-                    if (color ==
-                        Familia.tokens.text
-                    ) {
-                        Familia.tokens.text2
-                    } else {
-                        color
-                    },
-            )
+        if (icon != null) {
+            val tint = if (color == Familia.tokens.text) Familia.tokens.text2 else color
+            LineIcon(icon, null, Modifier.padding(end = Space.l).size(Size.icon), tint)
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = color)

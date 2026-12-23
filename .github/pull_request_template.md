@@ -6,7 +6,7 @@
 
 ## Checklist
 
-- [ ] Testado nos três modos: Ultra minimalista, Minimalista e Avançado
+- [ ] Testado nos três modos: Zen, Minimal e Pro
 - [ ] Testado nos temas claro e escuro
 - [ ] `CHANGELOG.md` e `situacao-projeto.md` atualizados
 - [ ] ADR incluído, se uma decisão mudou

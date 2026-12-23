@@ -57,12 +57,12 @@ class ScreensTest {
         addMeeting()
         waitText("Planejamento")
         assertEquals(0, count("Pastas"))
-        shot("2_minimalista")
+        shot("2_minimal")
 
         compose.onNodeWithText("Planejamento").performClick()
         waitText("Transcrição")
         assertEquals(0, count("Chat"))
-        shot("6_nota_minimalista")
+        shot("6_nota_minimal")
         compose.onNodeWithContentDescription("Voltar").performClick()
         waitText("Suas notas")
 
@@ -72,19 +72,20 @@ class ScreensTest {
         shot("4_ajustes")
         compose.onNodeWithText(AppMode.ULTRA.label).performClick()
         compose.onNodeWithContentDescription("Voltar").performClick()
-        waitFor("botão de gravar") { described("Gravar e transcrever") == 1 }
-        assertEquals(0, described("Buscar"))
-        shot("1_ultra")
+        waitText("Gravar e transcrever")
+        waitText("Última nota")
+        assertEquals("sem busca no Zen", 0, count("Buscar"))
+        shot("1_zen")
 
         runBlocking {
             app.repository.settings.setMode(AppMode.FULL)
             app.repository.settings.setTheme(ThemeMode.DARK)
         }
-        waitText("Pastas")
-        shot("3_avancado_escuro")
+        waitText("Criar pasta")
+        shot("3_pro_escuro")
         compose.onNodeWithContentDescription("Ajustes").performClick()
         waitText("Notas com IA")
-        shot("5_ajustes_avancado_escuro")
+        shot("5_ajustes_pro_escuro")
     }
 
     private fun described(text: String) = compose.onAllNodesWithContentDescription(text).fetchSemanticsNodes().size

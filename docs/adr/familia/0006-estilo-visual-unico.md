@@ -20,4 +20,4 @@ O estilo é o da skill `estilo-apps-minimalista`: base neutra, um destaque azul,
 
 ## Consequências
 
-Uma tela que precise fugir disso exige um ADR próprio. O tema por cores do sistema continua existindo só no Nyte, como opção do Avançado.
+Uma tela que precise fugir disso exige um ADR próprio. o tema por cores do sistema continua existindo só no Nyte, como opção do Pro.

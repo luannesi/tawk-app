@@ -8,4 +8,4 @@ labels: enhancement
 
 **Como faz hoje**
 
-**Deve entrar em qual modo (Minimalista ou Completo) e por quê**
+**Deve entrar em qual modo (Zen, Minimal ou Pro) e por quê**

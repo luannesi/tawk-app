@@ -16,12 +16,12 @@ Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 
 ## Modos de uso
 
-Instalação nova começa no **Minimalista**. A troca fica em Ajustes e não apaga nada.
+Instalação nova começa no **Minimal**. A troca fica em Ajustes e não apaga nada.
 
-| | Ultra minimalista | Minimalista | Avançado |
+| | Zen | Minimal | Pro |
 |---|---|---|---|
-| Tela inicial | Suas notas e o microfone | Suas notas e busca | Mais perguntas, calendário e pastas |
-| Botão principal | Grava na hora | Cria uma nota | Cria uma nota |
+| Tela inicial | A última nota | Busca e suas notas | Mais pastas, calendário e perguntas |
+| Botões | Gravar e transcrever | Gravar e Nova nota | Gravar e Nova nota |
 | Nota | Só o texto transcrito | Notas e transcrição | Mais chat, participantes e pastas |
 | Notas com IA | Não | Pelo app Claude, modelo Geral | Escolha do modelo e chave da API opcional |
 
@@ -33,7 +33,7 @@ Baixe o APK em *Releases*, abra no Android e permita instalar de fontes desconhe
 
 1. Toque em **Nova nota**, depois em **Transcrever**.
 2. Ao final, toque em **Enviar para o Claude**: o app Claude abre com suas notas, a transcrição e o modelo de nota, e usa o seu plano. Copie a resposta e toque em **Colar resposta** para guardar as notas no app.
-3. Opcional, no Avançado: com uma chave da API da Anthropic (console.anthropic.com) em **Ajustes**, as notas e o chat são gerados dentro do app.
+3. Opcional, no Pro: com uma chave da API da Anthropic (console.anthropic.com) em **Ajustes**, as notas e o chat são gerados dentro do app.
 
 ## Limites conhecidos
 

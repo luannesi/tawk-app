@@ -1,27 +1,35 @@
 # 0004. Três modos de uso em todos os apps
 
-**Situação:** Aceito · **Data:** 23/12/2026
+**Situação:** Aceito, revisto em 23/12/2026 · **Data:** 23/12/2026
 
 ## Contexto
 
-Os apps tinham dois modos, Minimalista e Completo. Faltava um só com o essencial.
+Os modos se chamavam Ultra minimalista, Minimalista e Avançado. Os dois primeiros mostravam quase a mesma tela: o menor só escondia a busca ou um botão, e cada app fazia isso do seu jeito.
 
 ## Decisão
 
-Todo app tem três modos, nesta ordem:
+Os modos se chamam **Zen**, **Minimal** e **Pro**. Cada um tem um esqueleto próprio, igual em todos os apps e feito com os componentes de `familia` (`Structure.kt`):
 
-| Modo | O que mostra |
-|---|---|
-| **Ultra minimalista** | Só a função principal. Nenhuma escolha além do modo e do que é indispensável para funcionar |
-| **Minimalista** | O uso do dia a dia, já configurado |
-| **Avançado** | Todas as opções |
+| Modo | Topo | Meio | Fim |
+|---|---|---|---|
+| **Zen** | Só a engrenagem | Uma coisa em foco, em destaque | Uma ação na largura toda e, acima, um link discreto para o resto |
+| **Minimal** | Nome e engrenagem | Busca e lista | A ação principal e, no máximo, uma secundária |
+| **Pro** | Nome, ações e engrenagem | Busca, filtros e lista, com seleção e detalhes | As mesmas ações do Minimal, nos mesmos lugares |
 
-- Instalação nova começa no Minimalista. Quem já usava o Completo passa para o Avançado, que é o mesmo modo com outro nome.
+| App | Em foco no Zen | Ação do Zen |
+|---|---|---|
+| Klip | A última coleta | Abrir |
+| Nyte | Quanto a tela está escura | Ligar ou desligar |
+| Lyst | O que falta comprar | Adicionar item |
+| Tawk | A última nota | Gravar e transcrever |
+| Skan | O último documento | Digitalizar |
+
+- Instalação nova começa no Minimal. Quem atualiza de uma versão sem modos começa no Pro.
 - Trocar de modo nunca apaga dados nem ajustes: o que some da tela continua guardado.
-- Recurso novo entra no Avançado. Desce de modo só se quase todo mundo precisar dele sem configurar nada.
+- Recurso novo entra no Pro. Desce de modo só se quase todo mundo precisar dele sem configurar nada.
 - Avisos de segurança, erros e desfazer aparecem em todos os modos.
 - A troca fica em Ajustes, sempre como o primeiro item.
 
 ## Consequências
 
-Cada tela nova é pensada e testada nos três modos. Os nomes gravados (`MINIMAL` e `FULL`) não mudam, para não perder a escolha de quem já usa.
+Quem conhece um modo em um app sabe usá-lo nos outros. Cada tela nova é pensada e testada nos três. Os nomes gravados (`ULTRA`, `MINIMAL` e `FULL`) não mudam, para não perder a escolha de quem já usa.

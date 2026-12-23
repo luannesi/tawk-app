@@ -1,20 +1,20 @@
 package com.snowflakes.notes.ui.screens
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,35 +22,43 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import br.luan.familia.AppCard
 import br.luan.familia.AppFilterChip
 import br.luan.familia.AppIcons
 import br.luan.familia.AppRow
 import br.luan.familia.AppTopBar
+import br.luan.familia.BottomActions
 import br.luan.familia.EmptyState
 import br.luan.familia.Familia
+import br.luan.familia.FilterRow
 import br.luan.familia.IconAction
 import br.luan.familia.LineIcon
+import br.luan.familia.PrimaryButton
 import br.luan.familia.QuietButton
 import br.luan.familia.SecondaryButton
 import br.luan.familia.SectionLabel
 import br.luan.familia.SettingsNote
 import br.luan.familia.Space
+import br.luan.familia.ZenFocus
+import br.luan.familia.ZenHome
 import com.snowflakes.notes.app
 import com.snowflakes.notes.calendar.CalendarEvent
 import com.snowflakes.notes.data.Folder
-import com.snowflakes.notes.ui.components.MainAction
+import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.ui.components.MeetingRow
+import com.snowflakes.notes.ui.components.formatDateTime
 import com.snowflakes.notes.ui.components.formatTime
+import com.snowflakes.notes.ui.components.preview
 import kotlinx.coroutines.launch
 
 @Composable
@@ -77,77 +85,106 @@ fun HomeScreen(
     val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasCalendar = it }
     LaunchedEffect(hasCalendar, mode) { if (mode.isFull) events = app.calendar.upcoming() }
 
+    val newNote: () -> Unit = { scope.launch { openMeeting(repo.createMeeting()) } }
+    val recordNow: () -> Unit = { scope.launch { record(repo.createMeeting()) } }
+
+    // No Zen, a lista é uma segunda tela, aberta pelo link.
+    var all by rememberSaveable { mutableStateOf(false) }
+    val zen = mode.isUltra
+    BackHandler(zen && all) { all = false }
+    if (zen && !all) {
+        ZenNotes(meetings, openMeeting, recordNow, openSettings) { all = true }
+        return
+    }
+
     Scaffold(
         topBar = {
-            AppTopBar("Tawk") {
-                if (!mode.isUltra) IconAction(AppIcons.Search, "Buscar", openSearch)
-                IconAction(AppIcons.Settings, "Ajustes", openSettings)
+            AppTopBar(if (zen) "Notas" else "Tawk", onBack = if (zen) ({ all = false }) else null) {
+                if (mode.isFull) IconAction(AppIcons.Sparkles, "Perguntar às reuniões", openAsk)
+                if (!zen) IconAction(AppIcons.Settings, "Ajustes", openSettings)
             }
         },
-        floatingActionButton = {
-            if (mode.isUltra) {
-                MainAction(AppIcons.Mic, "Gravar e transcrever") { scope.launch { record(repo.createMeeting()) } }
-            } else {
-                MainAction(AppIcons.Plus, "Nova nota") { scope.launch { openMeeting(repo.createMeeting()) } }
+        bottomBar = {
+            if (!zen) {
+                BottomActions {
+                    SecondaryButton("Nova nota", newNote, Modifier.weight(1f), AppIcons.Plus)
+                    PrimaryButton("Gravar", recordNow, Modifier.weight(1f), AppIcons.Mic)
+                }
             }
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
-            if (mode.isFull) {
-                item { AskCard(openAsk) }
-                item { SectionLabel("Próximas reuniões") }
-                if (!hasCalendar) {
-                    item {
-                        AppRow("Conectar o calendário", summary = "Para começar as notas com um toque") {
-                            SecondaryButton("Conectar", { calendarPermission.launch(Manifest.permission.READ_CALENDAR) })
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (!zen) SearchEntry(openSearch)
+            if (mode.isFull) FolderChips(folders, openFolders, openFolder)
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Space.xl)) {
+                if (mode.isFull) {
+                    item { SectionLabel("Próximas reuniões") }
+                    if (!hasCalendar) {
+                        item {
+                            AppRow("Conectar o calendário", summary = "Para começar as notas com um toque") {
+                                QuietButton("Conectar", { calendarPermission.launch(Manifest.permission.READ_CALENDAR) })
+                            }
+                        }
+                    } else if (events.isEmpty()) {
+                        item { SettingsNote("Nada nas próximas 24 horas") }
+                    }
+                    items(events, key = { "e${it.id}-${it.start}" }) { event ->
+                        EventRow(event) {
+                            scope.launch {
+                                openMeeting(repo.meetingForEvent(event.id, event.title, event.attendees.joinToString(", "), event.start))
+                            }
                         }
                     }
-                } else if (events.isEmpty()) {
-                    item { SettingsNote("Nada nas próximas 24 horas.") }
                 }
-                items(events, key = { "e${it.id}-${it.start}" }) { event ->
-                    EventRow(event) {
-                        scope.launch {
-                            openMeeting(repo.meetingForEvent(event.id, event.title, event.attendees.joinToString(", "), event.start))
-                        }
-                    }
+                item { SectionLabel("Suas notas") }
+                if (meetings.isEmpty()) {
+                    item { EmptyState("Nenhuma nota ainda", "Toque em Gravar durante uma conversa, e o texto aparece aqui.") }
                 }
-                item { FolderChips(folders, openFolders, openFolder) }
+                items(meetings, key = { it.id }) { m -> MeetingRow(m) { openMeeting(m.id) } }
             }
-
-            item { SectionLabel(if (mode.isFull) "Reuniões" else "Suas notas") }
-            if (meetings.isEmpty()) {
-                item {
-                    if (mode.isUltra) {
-                        EmptyState("Nenhuma nota ainda", "Toque no microfone, fale, e o texto aparece aqui.")
-                    } else {
-                        EmptyState(
-                            "Sua primeira nota começa aqui",
-                            "Toque em + durante uma reunião, escreva o que achar importante e ligue a transcrição.",
-                        )
-                    }
-                }
-            }
-            items(meetings, key = { it.id }) { m -> MeetingRow(m) { openMeeting(m.id) } }
         }
     }
 }
 
+/** Zen: a última nota e um botão que já começa a transcrever. */
 @Composable
-private fun AskCard(onClick: () -> Unit) {
-    AppCard(Modifier.padding(horizontal = Space.screen, vertical = Space.s), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            LineIcon(AppIcons.Sparkles, null)
-            Column(Modifier.weight(1f).padding(horizontal = Space.m)) {
-                Text("Perguntar às reuniões", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Decisões, pendências e temas de todas as notas",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Familia.tokens.text2,
-                )
-            }
-            LineIcon(AppIcons.ChevronRight, null)
+private fun ZenNotes(meetings: List<Meeting>, open: (Long) -> Unit, record: () -> Unit, openSettings: () -> Unit, openAll: () -> Unit) {
+    val last = meetings.firstOrNull()
+    ZenHome(
+        onSettings = openSettings,
+        link = if (meetings.size > 1) "Ver as ${meetings.size} notas" else null,
+        onLink = openAll,
+        action = { PrimaryButton("Gravar e transcrever", record, Modifier.fillMaxWidth(), AppIcons.Mic) },
+    ) {
+        if (last == null) {
+            ZenFocus("Toque e fale", support = "O texto aparece aqui, pronto para compartilhar.")
+        } else {
+            ZenFocus(
+                last.title.ifBlank { last.preview() ?: "Sem título" },
+                label = "Última nota",
+                support = formatDateTime(last.startedAt ?: last.createdAt),
+                onClick = { open(last.id) },
+            )
         }
+    }
+}
+
+/** Parece o campo de busca dos outros apps e abre a tela de busca, que procura também dentro das notas. */
+@Composable
+private fun SearchEntry(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.screen)
+            .clip(MaterialTheme.shapes.small)
+            .border(1.dp, Familia.tokens.borderStrong, MaterialTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = Space.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon(AppIcons.Search, null)
+        Text("Buscar", Modifier.padding(start = Space.l), Familia.tokens.text2, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -167,19 +204,9 @@ private fun EventRow(event: CalendarEvent, onOpen: () -> Unit) {
 
 @Composable
 private fun FolderChips(folders: List<Folder>, openFolders: () -> Unit, openFolder: (Long) -> Unit) {
-    Column {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            SectionLabel("Pastas", Modifier.weight(1f))
-            QuietButton("Gerenciar", openFolders, Modifier.padding(end = Space.m))
-        }
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.screen),
-            horizontalArrangement = Arrangement.spacedBy(Space.s),
-        ) {
-            if (folders.isEmpty()) AppFilterChip(false, "Criar pasta", openFolders, leading = { LineIcon(AppIcons.Plus, null) })
-            folders.forEach { f ->
-                AppFilterChip(false, f.name, { openFolder(f.id) }, leading = { LineIcon(AppIcons.Folder, null) })
-            }
-        }
+    FilterRow {
+        folders.forEach { f -> AppFilterChip(false, f.name, { openFolder(f.id) }, leading = { LineIcon(AppIcons.Folder, null) }) }
+        val label = if (folders.isEmpty()) "Criar pasta" else "Pastas"
+        AppFilterChip(false, label, openFolders, leading = { LineIcon(if (folders.isEmpty()) AppIcons.Plus else AppIcons.Settings, null) })
     }
 }

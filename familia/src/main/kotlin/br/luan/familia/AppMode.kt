@@ -4,17 +4,17 @@ import android.content.Context
 
 /**
  * Quanto do app aparece, do essencial ao completo. Trocar de modo nunca apaga dados nem ajustes.
- * Os nomes [MINIMAL] e [FULL] já estão gravados em aparelhos: não renomear.
+ * Os nomes [ULTRA], [MINIMAL] e [FULL] já estão gravados em aparelhos: só o rótulo pode mudar.
  */
 enum class AppMode(val label: String) {
-    /** Só a função principal, sem nada para decidir. */
-    ULTRA("Ultra minimalista"),
+    /** Uma coisa em foco e uma ação. Sem lista nem busca na tela inicial. */
+    ULTRA("Zen"),
 
-    /** O uso do dia a dia, já configurado. */
-    MINIMAL("Minimalista"),
+    /** Lista, busca e uma ação: o uso do dia a dia, já configurado. */
+    MINIMAL("Minimal"),
 
-    /** Todas as opções. */
-    FULL("Avançado"),
+    /** O Minimal com filtros, ações e ajustes. */
+    FULL("Pro"),
     ;
 
     val isFull: Boolean get() = this == FULL
@@ -24,7 +24,7 @@ enum class AppMode(val label: String) {
         /** Lê o valor gravado; nulo quando ausente ou desconhecido. */
         fun parse(name: String?): AppMode? = entries.firstOrNull { it.name == name }
 
-        /** Instalação nova começa no Minimalista. Quem atualiza de uma versão sem modos continua com tudo. */
+        /** Instalação nova começa no Minimal. Quem atualiza de uma versão sem modos continua com tudo. */
         fun initial(context: Context): AppMode {
             val info = context.packageManager.getPackageInfo(context.packageName, 0)
             return initial(info.firstInstallTime, info.lastUpdateTime)

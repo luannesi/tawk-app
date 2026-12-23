@@ -18,6 +18,6 @@ class AppModeTest {
     }
 
     @Test fun goesFromTheEssentialToEverything() {
-        assertEquals(listOf("Ultra minimalista", "Minimalista", "Avançado"), AppMode.entries.map { it.label })
+        assertEquals(listOf("Zen", "Minimal", "Pro"), AppMode.entries.map { it.label })
     }
 }

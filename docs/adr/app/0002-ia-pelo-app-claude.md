@@ -8,7 +8,7 @@ Chamar a API exige uma chave paga à parte, e a maioria das pessoas já tem um p
 
 ## Decisão
 
-O caminho padrão envia notas e transcrição para o app Claude e a resposta é colada de volta. Quem quiser gerar tudo dentro do app informa uma chave no Avançado, guardada só no aparelho.
+O caminho padrão envia notas e transcrição para o app Claude e a resposta é colada de volta. Quem quiser gerar tudo dentro do app informa uma chave no Pro, guardada só no aparelho.
 
 ## Consequências
 

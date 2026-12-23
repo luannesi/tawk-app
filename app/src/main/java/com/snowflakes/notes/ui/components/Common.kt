@@ -36,6 +36,15 @@ fun formatDateTime(millis: Long): String = SimpleDateFormat("EEE, d 'de' MMM · 
 
 fun formatTime(millis: Long): String = SimpleDateFormat("HH:mm", ptBR).format(Date(millis))
 
+/** Primeira linha com texto da nota; nulo se estiver vazia. */
+fun Meeting.preview(): String? =
+    enhancedNotes
+        .ifBlank { myNotes }
+        .ifBlank { transcript }
+        .lineSequence()
+        .map { it.trim().trimStart('#', '-', '*', ' ') }
+        .firstOrNull { it.isNotBlank() }
+
 @Composable
 fun MeetingRow(meeting: Meeting, onClick: () -> Unit) {
     Column(
@@ -50,13 +59,7 @@ fun MeetingRow(meeting: Meeting, onClick: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        val preview =
-            meeting.enhancedNotes
-                .ifBlank { meeting.myNotes }
-                .ifBlank { meeting.transcript }
-                .lineSequence()
-                .map { it.trim().trimStart('#', '-', '*', ' ') }
-                .firstOrNull { it.isNotBlank() }
+        val preview = meeting.preview()
         Text(
             buildString {
                 append(formatDateTime(meeting.startedAt ?: meeting.createdAt))

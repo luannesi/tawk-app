@@ -28,7 +28,7 @@ class PromptsTest {
         assertTrue("(sem transcrição)" in text)
     }
 
-    /** O modo Minimalista usa sempre este template. */
+    /** O modo Minimal usa sempre este template. */
     @Test fun generalTemplateExists() = assertEquals(1, BuiltInTemplates.all.count { it.builtIn && it.name == "Geral" })
 
     @Test fun sharingLeavesTheTranscriptOutUnlessAsked() {

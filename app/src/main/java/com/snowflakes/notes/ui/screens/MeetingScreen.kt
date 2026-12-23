@@ -179,7 +179,7 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit, startRecording: Boolean =
         recording.error?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
 
-    // No Ultra minimalista, o botão da tela inicial já começa a transcrever, uma única vez por nota.
+    // No Zen, o botão da tela inicial já começa a transcrever, uma única vez por nota.
     var started by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(settings == null) {
         if (startRecording && !started && settings != null) {
@@ -189,8 +189,8 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit, startRecording: Boolean =
     }
 
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    // O chat só existe no Avançado.
-    // No Ultra minimalista só existe o texto transcrito, sem abas.
+    // O chat só existe no Pro.
+    // No Zen só existe o texto transcrito, sem abas.
     val shownTab =
         when {
             ultra -> 1
@@ -397,7 +397,7 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
     val templates by repo.templates.collectAsState(initial = emptyList())
     val enhancing by repo.enhancing.collectAsState()
     val settings by repo.settings.settings.collectAsState(initial = null)
-    // Fora do Avançado o caminho é um só: enviar para o app Claude, com o modelo Geral.
+    // Fora do Pro o caminho é um só: enviar para o app Claude, com o modelo Geral.
     val hasKey = full && !settings?.apiKey.isNullOrBlank()
     val busy = meeting.id in enhancing
 

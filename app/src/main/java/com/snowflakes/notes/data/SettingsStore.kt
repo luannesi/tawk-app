@@ -18,9 +18,9 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 val AppMode.summary: String
     get() =
         when (this) {
-            AppMode.ULTRA -> "Um toque para gravar e o texto pronto para compartilhar."
-            AppMode.MINIMAL -> "Anotar, transcrever e enviar para o Claude, já configurado."
-            AppMode.FULL -> "Tudo: calendário, pastas, chat, modelos de nota e chave da API."
+            AppMode.ULTRA -> "Um toque para gravar, e o texto pronto para compartilhar"
+            AppMode.MINIMAL -> "Notas, busca, transcrição e envio para o Claude"
+            AppMode.FULL -> "Tudo: calendário, pastas, chat, modelos de nota e chave da API"
         }
 
 data class Settings(
