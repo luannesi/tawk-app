@@ -1,5 +1,8 @@
 package br.luan.familia
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -10,13 +13,16 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 
 enum class ThemeMode(val label: String) { SYSTEM("Sistema"), LIGHT("Claro"), DARK("Escuro") }
 
@@ -117,6 +123,7 @@ fun ThemeMode.isDark(): Boolean =
 @Composable
 fun FamiliaTheme(dark: Boolean = isSystemInDarkTheme(), colors: ColorScheme? = null, content: @Composable () -> Unit) {
     val tokens = if (dark) DarkTokens else LightTokens
+    SystemBars(dark)
     CompositionLocalProvider(LocalTokens provides tokens) {
         MaterialTheme(
             colorScheme = colors ?: scheme(tokens, dark),
@@ -126,3 +133,29 @@ fun FamiliaTheme(dark: Boolean = isSystemInDarkTheme(), colors: ColorScheme? = n
         )
     }
 }
+
+/** Ícones das barras do Android de acordo com o tema do app, que pode ser diferente do tema do sistema. */
+@Composable
+private fun SystemBars(dark: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, dark) {
+        val window = view.context.activity()?.window ?: return@DisposableEffect onDispose {}
+        val bars = WindowCompat.getInsetsController(window, view)
+        val status = bars.isAppearanceLightStatusBars
+        val navigation = bars.isAppearanceLightNavigationBars
+        bars.isAppearanceLightStatusBars = !dark
+        bars.isAppearanceLightNavigationBars = !dark
+        // Uma tela com tema próprio (a câmera, por exemplo) devolve as barras como estavam.
+        onDispose {
+            bars.isAppearanceLightStatusBars = status
+            bars.isAppearanceLightNavigationBars = navigation
+        }
+    }
+}
+
+private tailrec fun Context.activity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.activity()
+        else -> null
+    }
