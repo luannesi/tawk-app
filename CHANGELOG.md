@@ -15,6 +15,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Notas agrupadas por dia.
 
 ### Corrigido
+- Trocar de modo e voltar logo em seguida não perde mais a escolha.
 - Uma reunião que se repete toda semana ganha uma nota por dia, em vez de reabrir a da semana anterior.
 
 ## [0.7.0] - 2026-12-23

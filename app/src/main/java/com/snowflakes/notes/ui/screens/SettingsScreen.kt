@@ -17,7 +17,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -47,9 +46,10 @@ private val languages =
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
-    val store =
-        LocalContext.current.app.repository.settings
-    val scope = rememberCoroutineScope()
+    val app = LocalContext.current.app
+    val store = app.repository.settings
+    // Grava mesmo que a pessoa volte logo depois do toque.
+    val scope = app.appScope
     val settings = store.settings.collectAsState(initial = null).value ?: return
     var apiKey by rememberSaveable { mutableStateOf(settings.apiKey) }
     var userName by rememberSaveable { mutableStateOf(settings.userName) }
@@ -81,9 +81,9 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
             onChange = { on ->
                 scope.launch {
                     store.setAskToRecord(on)
-                    if (on && !allowed) permissions.launch(MeetingReminder.permissions.toTypedArray())
                     MeetingReminder.reschedule(context)
                 }
+                if (on && !allowed) permissions.launch(MeetingReminder.permissions.toTypedArray())
             },
             summary = "Na hora de cada reunião, um aviso com o botão Gravar",
         )
