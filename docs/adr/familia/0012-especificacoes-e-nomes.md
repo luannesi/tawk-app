@@ -8,7 +8,7 @@ As regras da família estavam espalhadas entre os apps, a skill de estilo e as c
 
 ## Decisão
 
-- As especificações ficam em `luannesi/especificacoes-software` e valem para todo software. Se um app e a especificação divergirem, a especificação vence, a menos que um ADR explique a exceção.
+- As especificações ficam em `luannesi/software-specs` e valem para todo software. Se um app e a especificação divergirem, a especificação vence, a menos que um ADR explique a exceção.
 - Todo arquivo segue o guia de nomenclatura. `ferramentas/conferir-nomes.py` falha na CI quando um nome foge dele.
 - Os arquivos que os apps geram para a pessoa também seguem o guia: PDF e JPG do Skan, coletas do Klip e o APK publicado.
 - Exceções: nomes exigidos por linguagem ou ferramenta (`README.md`, `AndroidManifest.xml`, classes Kotlin, recursos do Android) e o número na frente dos ADRs, que serve para citá-los.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confere os nomes dos arquivos do repositório pelo guia de nomenclatura (luannesi/especificacoes-software).
+"""Confere os nomes dos arquivos do repositório pelo guia de nomenclatura (luannesi/software-specs).
 
 Uso: python3 ferramentas/conferir-nomes.py [pasta-do-repositorio]
 Falha e lista os arquivos fora do padrão. As exceções são só os nomes que uma linguagem ou ferramenta exige.

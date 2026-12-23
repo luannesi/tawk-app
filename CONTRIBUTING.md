@@ -1,6 +1,6 @@
 # Como desenvolver
 
-Siga as especificações de [luannesi/especificacoes-software](https://github.com/luannesi/especificacoes-software). Elas valem para todo software; este arquivo traz só o que é próprio dos apps.
+Siga as especificações de [luannesi/software-specs](https://github.com/luannesi/software-specs). Elas valem para todo software; este arquivo traz só o que é próprio dos apps.
 
 As mesmas regras valem para os cinco apps da família: Klip, Nyte, Lyst, Tawk e Skan.
 
