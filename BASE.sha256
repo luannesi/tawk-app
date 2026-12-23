@@ -26,7 +26,7 @@ e81da8019a8fef666d2c14629315ed3b483a31c02f108ece65c53e6849c82451  familia/ferram
 ccab8d4c7a7449188596db5dfe3ea8d31d1adaf27967c80f4fa569f43f972f47  familia/ferramentas/gerar_icones.py
 34b8841d6684c6132ca0881a4a2c62e3856402c784dfe3bd1bb3a2ce3440d223  familia/src/main/kotlin/br/luan/familia/AppIcons.kt
 c4e30c99cc3275ff2292afc523458c97a558d8947d1bbd04be3bc690794ea5d5  familia/src/main/kotlin/br/luan/familia/AppMode.kt
-227d3467f98a16f074f45284ee38ef47354e489705b18b5f38deef700512b101  familia/src/main/kotlin/br/luan/familia/Components.kt
+f2607d196ad6c2110b847257be0d873de020a33420c4797aeeb2743a3bfb3d71  familia/src/main/kotlin/br/luan/familia/Components.kt
 b65c738d83329dbac9da026e5671ea4a58d8825c85798c01c4c47ccc8f99c6a0  familia/src/main/kotlin/br/luan/familia/Settings.kt
 57a39bba34bcb2f55c05301db6cf2b73b1ef850ecd4302336528894ec39aa789  familia/src/main/kotlin/br/luan/familia/Theme.kt
 b8785ac022609e1210a69e831eee5cacc070013a77313e602952d1aff3e902ba  familia/src/main/kotlin/br/luan/familia/Tokens.kt

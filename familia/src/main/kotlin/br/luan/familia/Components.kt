@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -243,6 +244,7 @@ fun PrimaryButton(
         enabled = enabled,
         shape = MaterialTheme.shapes.small,
         elevation = null,
+        contentPadding = ButtonPadding,
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = if (danger) t.danger else MaterialTheme.colorScheme.primary,
@@ -261,6 +263,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         enabled = enabled,
         shape = MaterialTheme.shapes.small,
         border = BorderStroke(1.dp, t.borderStrong),
+        contentPadding = ButtonPadding,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = t.text),
     ) { ButtonContent(text, icon) }
 }
@@ -276,10 +279,13 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     ) { ButtonContent(text, icon) }
 }
 
+/** Menor que o padrão do Material, para dois botões com ícone caberem lado a lado em telas estreitas. */
+private val ButtonPadding = PaddingValues(horizontal = Space.l, vertical = Space.s)
+
 @Composable
 private fun ButtonContent(text: String, icon: ImageVector?) {
     if (icon != null) Icon(icon, null, Modifier.padding(end = Space.s).size(Size.icon))
-    Text(text, style = MaterialTheme.typography.labelLarge)
+    Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Chip de filtro ou escolha curta: pílula; ativo = fundo leve, texto e contorno no destaque. */
