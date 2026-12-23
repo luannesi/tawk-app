@@ -507,7 +507,7 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
                     TextField(
                         value = aiDraft,
                         onValueChange = { aiDraft = it },
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = Space.s),
                         colors = transparentFieldColors(),
                     )
                 hasAi && showAi ->
@@ -519,7 +519,7 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
                     TextField(
                         value = myNotes,
                         onValueChange = onNotesChange,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = Space.s),
                         placeholder = {
                             Text(
                                 if (hasKey) {
