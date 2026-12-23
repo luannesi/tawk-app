@@ -65,6 +65,7 @@ import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.data.NoteTemplate
 import com.snowflakes.notes.data.Settings
 import com.snowflakes.notes.ui.components.ChatPanel
+import com.snowflakes.notes.ui.components.MainAction
 import com.snowflakes.notes.ui.components.MeetingRow
 import com.snowflakes.notes.ui.components.multiRecipes
 import kotlinx.coroutines.flow.flowOf
