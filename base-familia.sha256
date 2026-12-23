@@ -28,7 +28,7 @@ da020d49f452990ba7c4c1b83672fdbbe4feac6da217b91c9e26c87dd3ec2120  familia/src/ma
 4d0458423eb9cc8547a1a998d35ba8d38e4c90cb5f63c737eab18cd3f092620e  familia/src/main/kotlin/br/luan/familia/AppMode.kt
 ff9e47784b46d493803a9a59b9d4f1d289e6af3e3cf7fbaa90fc459e0fe0abd4  familia/src/main/kotlin/br/luan/familia/Components.kt
 b65c738d83329dbac9da026e5671ea4a58d8825c85798c01c4c47ccc8f99c6a0  familia/src/main/kotlin/br/luan/familia/Settings.kt
-6b51b55b5e42878d0d117437080c8c669d17f88eca282314c79ab3f1875a7f30  familia/src/main/kotlin/br/luan/familia/Structure.kt
+483c7e95152d4af11f5858ede415a4b3e0a26cbb2e0fa5ea39ab45b18629e8b8  familia/src/main/kotlin/br/luan/familia/Structure.kt
 57a39bba34bcb2f55c05301db6cf2b73b1ef850ecd4302336528894ec39aa789  familia/src/main/kotlin/br/luan/familia/Theme.kt
 b8785ac022609e1210a69e831eee5cacc070013a77313e602952d1aff3e902ba  familia/src/main/kotlin/br/luan/familia/Tokens.kt
 13c7a6221b1623442347bcada1c20384d402ae3c2bc03bf74da3a58e957c5baa  familia/src/test/kotlin/br/luan/familia/AppModeTest.kt
