@@ -1,5 +1,8 @@
 package com.snowflakes.notes.ui.screens
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -13,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -20,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import br.luan.familia.ActionRow
 import br.luan.familia.AppFilterChip
 import br.luan.familia.AppIcons
@@ -28,8 +33,10 @@ import br.luan.familia.SectionLabel
 import br.luan.familia.SettingsNote
 import br.luan.familia.SettingsPage
 import br.luan.familia.Space
+import br.luan.familia.SwitchRow
 import br.luan.familia.ThemeSection
 import com.snowflakes.notes.app
+import com.snowflakes.notes.calendar.MeetingReminder
 import com.snowflakes.notes.data.summary
 import kotlinx.coroutines.launch
 
@@ -47,9 +54,39 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
     var apiKey by rememberSaveable { mutableStateOf(settings.apiKey) }
     var userName by rememberSaveable { mutableStateOf(settings.userName) }
 
+    val context = LocalContext.current.applicationContext
+    var allowed by remember { mutableStateOf(MeetingReminder.allowed(context)) }
+    LifecycleResumeEffect(Unit) {
+        allowed = MeetingReminder.allowed(context)
+        onPauseOrDispose {}
+    }
+    val permissions =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            allowed = MeetingReminder.allowed(context)
+            scope.launch { MeetingReminder.reschedule(context) }
+            if (!allowed) {
+                val text = "Para avisar, o Tawk precisa do calendário e das notificações. Libere nas configurações do Android."
+                Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+            }
+        }
+
     SettingsPage(onBack) {
         ModeSection(settings.mode, { scope.launch { store.setMode(it) } }) { it.summary }
         ThemeSection(settings.theme) { scope.launch { store.setTheme(it) } }
+
+        SectionLabel("Reuniões do calendário")
+        SwitchRow(
+            title = "Perguntar se quer gravar",
+            checked = settings.askToRecord && allowed,
+            onChange = { on ->
+                scope.launch {
+                    store.setAskToRecord(on)
+                    if (on && !allowed) permissions.launch(MeetingReminder.permissions.toTypedArray())
+                    MeetingReminder.reschedule(context)
+                }
+            },
+            summary = "Na hora de cada reunião, um aviso com o botão Gravar",
+        )
 
         SectionLabel("Idioma da transcrição")
         FlowRow(Modifier.padding(horizontal = Space.screen), horizontalArrangement = Arrangement.spacedBy(Space.s)) {

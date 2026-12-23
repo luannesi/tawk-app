@@ -2,6 +2,21 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.0] - 2026-12-23
+
+### Adicionado
+- Na hora de cada reunião do calendário, um aviso pergunta se é para gravar. Tocar em **Gravar** abre a nota da reunião e já começa a transcrever. Liga e desliga em Ajustes.
+- Widget **Gravar reunião**: um toque e a transcrição começa.
+- A busca fica na tela inicial e mostra o trecho em que a palavra aparece.
+- Pro: pastas funcionam como filtro.
+
+### Alterado
+- A tela inicial tem o mesmo desenho em todos os apps da família: busca no topo, lista no meio e dois botões no fim ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
+- Notas agrupadas por dia.
+
+### Corrigido
+- Uma reunião que se repete toda semana ganha uma nota por dia, em vez de reabrir a da semana anterior.
+
 ## [0.7.0] - 2026-12-23
 
 ### Alterado

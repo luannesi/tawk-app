@@ -20,10 +20,13 @@ Instalação nova começa no **Minimal**. A troca fica em Ajustes e não apaga n
 
 | | Zen | Minimal | Pro |
 |---|---|---|---|
-| Tela inicial | A última nota | Busca e suas notas | Mais pastas, calendário e perguntas |
-| Botões | Gravar e transcrever | Gravar e Nova nota | Gravar e Nova nota |
+| Tela inicial | A última nota | Busca e notas por dia | Mais pastas e próximas reuniões |
+| Botões | Gravar | Nova nota e Gravar | Nova nota e Gravar |
+| No topo | Ajustes | Ajustes | Perguntar às reuniões e Ajustes |
 | Nota | Só o texto transcrito | Notas e transcrição | Mais chat, participantes e pastas |
 | Notas com IA | Não | Pelo app Claude, modelo Geral | Escolha do modelo e chave da API opcional |
+
+O widget **Gravar reunião** e o aviso na hora da reunião funcionam em todos os modos. O aviso só pergunta: a transcrição começa quando você toca em Gravar.
 
 ## Instalar
 

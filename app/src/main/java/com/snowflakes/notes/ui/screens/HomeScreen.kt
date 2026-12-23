@@ -1,6 +1,5 @@
 package com.snowflakes.notes.ui.screens
 
-import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -40,6 +39,7 @@ import br.luan.familia.ZenHome
 import br.luan.familia.dayLabel
 import com.snowflakes.notes.app
 import com.snowflakes.notes.calendar.CalendarEvent
+import com.snowflakes.notes.calendar.MeetingReminder
 import com.snowflakes.notes.data.Folder
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.ui.components.MeetingRow
@@ -67,7 +67,11 @@ fun HomeScreen(
 
     var events by remember { mutableStateOf<List<CalendarEvent>>(emptyList()) }
     var hasCalendar by remember { mutableStateOf(app.calendar.hasPermission()) }
-    val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasCalendar = it }
+    val calendarPermission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            hasCalendar = app.calendar.hasPermission()
+            scope.launch { MeetingReminder.reschedule(app) }
+        }
     LaunchedEffect(hasCalendar, mode) { if (mode.isFull) events = app.calendar.upcoming() }
 
     val newNote: () -> Unit = { scope.launch { openMeeting(repo.createMeeting()) } }
@@ -110,8 +114,8 @@ fun HomeScreen(
                 item { SectionLabel("Próximas reuniões") }
                 if (!hasCalendar) {
                     item {
-                        AppRow("Conectar o calendário", summary = "Para começar as notas com um toque") {
-                            QuietButton("Conectar", { calendarPermission.launch(Manifest.permission.READ_CALENDAR) })
+                        AppRow("Conectar o calendário", summary = "Para avisar na hora de cada reunião e gravar com um toque") {
+                            QuietButton("Conectar", { calendarPermission.launch(MeetingReminder.permissions.toTypedArray()) })
                         }
                     }
                 } else if (events.isEmpty()) {

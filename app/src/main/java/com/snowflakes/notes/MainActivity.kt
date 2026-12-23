@@ -17,6 +17,7 @@ import androidx.navigation.navArgument
 import br.luan.familia.FamiliaTheme
 import br.luan.familia.ThemeMode
 import br.luan.familia.isDark
+import com.snowflakes.notes.calendar.MeetingReminder
 import com.snowflakes.notes.ui.screens.AskScreen
 import com.snowflakes.notes.ui.screens.FolderScreen
 import com.snowflakes.notes.ui.screens.FoldersScreen
@@ -24,6 +25,7 @@ import com.snowflakes.notes.ui.screens.HomeScreen
 import com.snowflakes.notes.ui.screens.MeetingScreen
 import com.snowflakes.notes.ui.screens.SettingsScreen
 import com.snowflakes.notes.ui.screens.TemplatesScreen
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     /** Reunião a abrir quando a pessoa toca na notificação de transcrição. */
@@ -38,6 +40,13 @@ class MainActivity : ComponentActivity() {
                 .collectAsStateWithLifecycle(initialValue = null)
             FamiliaTheme(dark = (settings?.theme ?: ThemeMode.SYSTEM).isDark()) {
                 val nav = rememberNavController()
+                val record by app.pendingRecord.collectAsStateWithLifecycle()
+                LaunchedEffect(record) {
+                    record?.let {
+                        app.pendingRecord.value = null
+                        nav.navigate("meeting/$it?record=true")
+                    }
+                }
                 val open = pendingMeeting.value
                 LaunchedEffect(open) {
                     if (open != null) {
@@ -93,6 +102,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // A permissão ou o calendário podem ter mudado enquanto o app estava fechado.
+        app.appScope.launch { MeetingReminder.reschedule(applicationContext) }
     }
 
     override fun onNewIntent(intent: Intent) {

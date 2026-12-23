@@ -4,14 +4,14 @@ Atualizado em 23/12/2026. Todo pull request atualiza este arquivo.
 
 | | |
 |---|---|
-| Versão no código | 0.7.0 |
+| Versão no código | 0.8.0 |
 | Situação | Três modos e base comum em revisão |
 
 ## Pendências
 
 - [ ] Tornar a `main` a branch padrão no GitHub (Settings › General)
 - [ ] Criar a chave fixa e os secrets (docs/assinatura-apk.md)
-- [ ] Testar a 0.7.0 no celular: transcrição, envio para o app Claude e os três modos
+- [ ] Testar a 0.8.0 no celular: transcrição, envio para o app Claude e os três modos
 
 ## Decisões
 

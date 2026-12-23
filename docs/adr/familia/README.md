@@ -16,7 +16,7 @@ Valem para Klip, Nyte, Lyst, Tawk e Skan. Pasta igual em todos os repositórios 
 | 0010 | [Permissões mínimas e dados no aparelho](0010-permissoes-minimas.md) | Aceito |
 | 0011 | [Ícones dos apps com símbolos Lucide](0011-simbolos-lucide-nos-apps.md) | Aceito |
 | 0012 | [Especificações em repositório próprio e nomes de arquivos](0012-especificacoes-e-nomes.md) | Aceito |
-| 0013 | [Estados dos widgets](0013-estados-dos-widgets.md) | Aceito |
+| 0013 | [Widgets](0013-estados-dos-widgets.md) | Aceito |
 
 ## Modelo
 

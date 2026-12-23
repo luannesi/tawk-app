@@ -43,6 +43,7 @@ class CalendarRepository(private val context: Context) {
                     CalendarContract.Instances.BEGIN,
                     CalendarContract.Instances.END,
                     CalendarContract.Instances.ALL_DAY,
+                    CalendarContract.Instances.SELF_ATTENDEE_STATUS,
                 )
             val events = mutableListOf<CalendarEvent>()
             context.contentResolver
@@ -50,6 +51,7 @@ class CalendarRepository(private val context: Context) {
                 ?.use { c ->
                     while (c.moveToNext()) {
                         if (c.getInt(4) == 1) continue // ignora eventos de dia inteiro
+                        if (c.getInt(5) == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED) continue
                         val end = c.getLong(3)
                         if (end < now) continue
                         val id = c.getLong(0)

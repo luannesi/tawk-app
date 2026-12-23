@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 
+private const val HALF_DAY = 12 * 60 * 60 * 1000L
+
 /** Ponto único de acesso aos dados e à IA para as telas. */
 class Repository(
     private val db: AppDatabase,
@@ -64,8 +66,10 @@ class Repository(
     suspend fun appendTranscript(id: Long, segment: String) = db.meetings().appendTranscript(id, segment)
 
     /** Abre a nota ligada a um evento do calendário, criando se ainda não existir. */
+
+    /** A nota desta reunião. Uma reunião que se repete tem o mesmo número no calendário, mas uma nota para cada dia. */
     suspend fun meetingForEvent(eventId: Long, title: String, attendees: String, start: Long): Long {
-        db.meetings().byCalendarEvent(eventId)?.let { return it.id }
+        db.meetings().byCalendarEvent(eventId, start - HALF_DAY, start + HALF_DAY)?.let { return it.id }
         return db.meetings().insert(
             Meeting(title = title, attendees = attendees, calendarEventId = eventId, startedAt = start),
         )

@@ -3,8 +3,10 @@ package com.snowflakes.notes.data
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import br.luan.familia.AppMode
 import br.luan.familia.ThemeMode
@@ -29,12 +31,17 @@ data class Settings(
     val apiKey: String = "",
     val language: String = "pt-BR",
     val userName: String = "",
+    /** Perguntar se é para gravar na hora de cada reunião. Só vale com acesso ao calendário e às notificações. */
+    val askToRecord: Boolean = true,
 )
 
 class SettingsStore(private val context: Context) {
     private val apiKeyKey = stringPreferencesKey("anthropic_api_key")
     private val languageKey = stringPreferencesKey("language")
     private val userNameKey = stringPreferencesKey("user_name")
+
+    private val askKey = booleanPreferencesKey("ask_to_record")
+    private val askedKey = stringSetPreferencesKey("asked_meetings")
 
     private val modeKey = stringPreferencesKey("app_mode")
 
@@ -49,6 +56,7 @@ class SettingsStore(private val context: Context) {
                 apiKey = it[apiKeyKey] ?: "",
                 language = it[languageKey] ?: "pt-BR",
                 userName = it[userNameKey] ?: "",
+                askToRecord = it[askKey] ?: true,
             )
         }
 
@@ -59,6 +67,22 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setMode(mode: AppMode) {
         context.dataStore.edit { it[modeKey] = mode.name }
+    }
+
+    suspend fun setAskToRecord(on: Boolean) {
+        context.dataStore.edit { it[askKey] = on }
+    }
+
+    /** Anota que já perguntou por esta reunião. Falso se ela já estava anotada. */
+    suspend fun markAsked(meeting: String): Boolean {
+        var new = false
+        context.dataStore.edit {
+            val asked = it[askedKey].orEmpty()
+            new = meeting !in asked
+            // Guarda só as últimas: o suficiente para não repetir a pergunta.
+            if (new) it[askedKey] = (asked.sortedBy { m -> m.substringAfterLast('-') }.takeLast(20) + meeting).toSet()
+        }
+        return new
     }
 
     suspend fun current(): Settings = settings.first()
