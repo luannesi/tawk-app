@@ -65,8 +65,6 @@ class Repository(
 
     suspend fun appendTranscript(id: Long, segment: String) = db.meetings().appendTranscript(id, segment)
 
-    /** Abre a nota ligada a um evento do calendário, criando se ainda não existir. */
-
     /** A nota desta reunião. Uma reunião que se repete tem o mesmo número no calendário, mas uma nota para cada dia. */
     suspend fun meetingForEvent(eventId: Long, title: String, attendees: String, start: Long): Long {
         db.meetings().byCalendarEvent(eventId, start - HALF_DAY, start + HALF_DAY)?.let { return it.id }
