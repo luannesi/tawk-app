@@ -373,7 +373,7 @@ private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: S
                     recording && partial.isNotBlank() -> partial
                     recording -> "Ouvindo… o áudio não é guardado."
                     otherRecording -> "Outra nota está sendo transcrita."
-                    else -> "Toque para transcrever pelo microfone."
+                    else -> "Toque para transcrever pelo microfone"
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = Familia.tokens.text2,

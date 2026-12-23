@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -340,7 +341,10 @@ fun InlineNotice(
         Column(Modifier.padding(start = Space.m)) {
             if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, color = t.text)
             Text(text, style = MaterialTheme.typography.bodyMedium, color = if (title != null) t.text2 else t.text)
-            if (actions != null) Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) { actions() }
+            // O botão de texto tem folga interna: recua para a palavra alinhar com o aviso.
+            if (actions != null) {
+                Row(Modifier.offset(x = -Space.m), horizontalArrangement = Arrangement.spacedBy(Space.s)) { actions() }
+            }
         }
     }
 }
