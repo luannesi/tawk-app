@@ -9,7 +9,7 @@ O Android só atualiza um app com o mesmo identificador e a mesma chave. Trocar 
 ## Decisão
 
 - O `applicationId` nunca muda depois da primeira instalação.
-- A versão publicada usa uma chave fixa, guardada fora do Git e nos *secrets* do GitHub (`docs/ASSINATURA.md`).
+- A versão publicada usa uma chave fixa, guardada fora do Git e nos *secrets* do GitHub (`docs/assinatura-apk.md`).
 - A versão de teste tem identificador terminado em `.teste`, o nome “… teste” e uma chave própria, que fica no repositório e não protege nada. Ela instala ao lado da versão normal e uma atualiza a outra.
 - `versionName` segue o versionamento semântico; `versionCode` sobe 1 a cada versão.
 

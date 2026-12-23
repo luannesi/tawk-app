@@ -1,6 +1,6 @@
 name: CI
 
-# Igual em todos os apps da família. O nome do app vem do arquivo .github/app.env.
+# Igual em todos os apps da família. O nome do app vem do arquivo .github/dados-app.env.
 on:
   pull_request:
   push:
@@ -22,9 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Ler os dados do app
-        run: cat .github/app.env >> "$GITHUB_ENV"
+        run: cat .github/dados-app.env >> "$GITHUB_ENV"
       - name: Conferir a base da família
-        run: ferramentas/familia.sh conferir
+        run: ferramentas/base-familia.sh conferir
+      - name: Conferir os nomes dos arquivos
+        run: python3 ferramentas/conferir-nomes.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -43,7 +45,7 @@ jobs:
         run: |
           mkdir -p saida
           cp app/build/outputs/apk/previa/*.apk "saida/$APP-teste.apk" || true
-          (cd app/build/screenshots && zip -qr "$GITHUB_WORKSPACE/saida/telas.zip" .) || true
+          (cd app/build/screenshots && zip -qr "$GITHUB_WORKSPACE/saida/telas-teste.zip" .) || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

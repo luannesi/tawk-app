@@ -20,7 +20,7 @@ Cada app usa um símbolo do Lucide que lembra a função, todos com a mesma regr
 | Tawk | `audio-lines` | voz |
 | Skan | `scan` | enquadrar e digitalizar |
 
-Os arquivos são gerados por `familia/ferramentas/gerar_icone_do_app.py`. A versão de uma cor, para ícones temáticos e notificações, usa o mesmo desenho.
+Os arquivos são gerados por `familia/ferramentas/gerar-icone-app.py`. A versão de uma cor, para ícones temáticos e notificações, usa o mesmo desenho.
 
 ## Consequências
 

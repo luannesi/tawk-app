@@ -4,7 +4,7 @@
 
 ## Contexto
 
-As decisões estavam espalhadas em conversas e no `STATUS.md`. Ao voltar a um app, não dava para saber por que algo era assim.
+As decisões estavam espalhadas em conversas e no `situacao-projeto.md`. Ao voltar a um app, não dava para saber por que algo era assim.
 
 ## Decisão
 
@@ -17,4 +17,4 @@ Cada decisão importante vira um ADR (registro de decisão de arquitetura), curt
 
 ## Consequências
 
-Todo pull request que muda uma decisão traz o ADR junto. O `STATUS.md` fica só com a situação atual e as pendências.
+Todo pull request que muda uma decisão traz o ADR junto. O `situacao-projeto.md` fica só com a situação atual e as pendências.

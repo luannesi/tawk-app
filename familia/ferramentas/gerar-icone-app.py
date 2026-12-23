@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera o ícone de abertura de um app da família (docs/adr/familia/0011).
 
-Uso: python3 familia/ferramentas/gerar_icone_do_app.py klip app/src/main/res
+Uso: python3 familia/ferramentas/gerar-icone-app.py klip app/src/main/res
 
 Todos seguem a mesma regra: símbolo do Lucide, uma só cor, mesmo traço e mesmo tamanho, sobre fundo preto.
 """
@@ -24,7 +24,7 @@ def vetor(caminhos, cor):
         f'        <path android:pathData="{c}" android:strokeColor="{cor}" android:strokeWidth="{ESPESSURA}"\n'
         f'            android:strokeLineCap="round" android:strokeLineJoin="round" />' for c in caminhos)
     return f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- Gerado por familia/ferramentas/gerar_icone_do_app.py. -->
+<!-- Gerado por familia/ferramentas/gerar-icone-app.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

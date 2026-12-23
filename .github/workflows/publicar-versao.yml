@@ -1,7 +1,7 @@
 name: Publicar versão
 
 # Rode em Actions › Publicar versão › Run workflow. Usa a versão do app/build.gradle.kts,
-# assina com a chave fixa e cria o release vX.Y.Z com o APK. Veja docs/ASSINATURA.md.
+# assina com a chave fixa e cria o release vX.Y.Z com o APK. Veja docs/assinatura-apk.md.
 on:
   workflow_dispatch:
 
@@ -19,14 +19,14 @@ jobs:
         env:
           CHAVE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
         run: |
-          cat .github/app.env >> "$GITHUB_ENV"
+          cat .github/dados-app.env >> "$GITHUB_ENV"
           if [ "$GITHUB_REF_NAME" != "main" ]; then
             echo "::error::Publique a partir da branch main."; exit 1
           fi
           if [ -z "$CHAVE" ]; then
-            echo "::error::Falta a chave de assinatura. Siga docs/ASSINATURA.md."; exit 1
+            echo "::error::Falta a chave de assinatura. Siga docs/assinatura-apk.md."; exit 1
           fi
-          ferramentas/familia.sh conferir
+          ferramentas/base-familia.sh conferir
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -50,6 +50,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           versao=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          cp app/build/outputs/apk/release/app-release.apk "$APP-$versao.apk"
+          # Nome pelo guia de nomenclatura: data, app e número da versão no Android (versionCode).
+          codigo=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          apk="$(TZ=America/Sao_Paulo date +%F)_${APP^^}_aplicativo-android_v$(printf '%02d' "$codigo").apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
           awk -v v="$versao" 'index($0, "## [" v "]") == 1 {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md > notas.md
-          gh release create "v$versao" "$APP-$versao.apk" --target "$GITHUB_SHA" --title "$NOME $versao" --notes-file notas.md
+          gh release create "v$versao" "$apk" --target "$GITHUB_SHA" --title "$NOME $versao" --notes-file notas.md

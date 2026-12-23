@@ -1,5 +1,7 @@
 # Como desenvolver
 
+Siga as especificações de [luannesi/especificacoes-software](https://github.com/luannesi/especificacoes-software). Elas valem para todo software; este arquivo traz só o que é próprio dos apps.
+
 As mesmas regras valem para os cinco apps da família: Klip, Nyte, Lyst, Tawk e Skan.
 
 ## Fluxo
@@ -7,8 +9,12 @@ As mesmas regras valem para os cinco apps da família: Klip, Nyte, Lyst, Tawk e 
 1. A `main` está sempre pronta para publicar. Nada entra nela sem pull request e CI verde.
 2. Crie uma branch curta a partir da `main`: `feat/assunto`, `fix/assunto`, `docs/assunto` ou `chore/assunto`.
 3. Abra o pull request, preencha o modelo e espere a CI.
-4. Atualize o `CHANGELOG.md` e o `STATUS.md` no mesmo pull request. Se uma decisão mudou, inclua o ADR.
+4. Atualize o `CHANGELOG.md` e o `situacao-projeto.md` no mesmo pull request. Se uma decisão mudou, inclua o ADR.
 5. Teste no celular pelo release **teste**, que a CI atualiza a cada pull request.
+
+## Nomes de arquivos
+
+Minúsculas, sem acento, 2 a 5 palavras separadas por hífen: `assinatura-apk.md`. Arquivo que congela um momento leva a data na frente: `2026-12-23_SKAN_relatorio-teste_v01.pdf`. Só escapam os nomes exigidos por uma linguagem ou ferramenta. A CI confere com `python3 ferramentas/conferir-nomes.py` ([0012](docs/adr/familia/0012-especificacoes-e-nomes.md)).
 
 ## Commits
 
@@ -32,8 +38,8 @@ As mesmas regras valem para os cinco apps da família: Klip, Nyte, Lyst, Tawk e 
 
 `familia/` traz tema, componentes, ícones e modos, e é igual em todos os repositórios. Para mudar algo nela:
 
-1. Faça a mudança em um app, suba `familia/VERSAO` e rode `ferramentas/familia.sh somar`.
-2. Com a CI verde, leve para os outros: `ferramentas/familia.sh copiar ../outro-app`.
+1. Faça a mudança em um app, suba `familia/versao-base.txt` e rode `ferramentas/base-familia.sh somar`.
+2. Com a CI verde, leve para os outros: `ferramentas/base-familia.sh copiar ../outro-app`.
 3. Abra um pull request em cada um.
 
 Antes de criar um componente no app, veja se ele já existe em `familia`. Se servir para dois apps, o lugar dele é lá.

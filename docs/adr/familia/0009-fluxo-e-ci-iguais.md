@@ -10,7 +10,7 @@ Cada repositório tinha uma organização.
 
 Nada entra na `main` sem pull request e CI verde. A CI confere a base da família, o estilo do código (ktlint), os testes e o Android Lint, abre as telas nos três modos e atualiza o release **teste** com o APK e as imagens.
 
-Todos têm README, CHANGELOG, STATUS, CONTRIBUTING, `docs/adr`, `docs/ASSINATURA.md` e modelos de pull request e de problema.
+Todos têm README, CHANGELOG, `situacao-projeto.md`, CONTRIBUTING, `docs/adr`, `docs/assinatura-apk.md` e modelos de pull request e de problema.
 
 ## Consequências
 

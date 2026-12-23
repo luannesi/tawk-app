@@ -14,6 +14,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - O modo Completo agora se chama **Avançado**. Quem já o usava continua nele.
 - "Configurações" passa a ser **Ajustes** e salva cada escolha na hora, sem botão Salvar.
 - As abas da nota viraram filtros, no mesmo desenho dos outros apps, e "templates" passam a se chamar modelos de nota.
+- Arquivos do repositório renomeados pelo guia de nomenclatura, com conferência na CI ([ADR 0012](docs/adr/familia/0012-especificacoes-e-nomes.md)).
 
 ## [0.5.0] - 2026-12-22
 

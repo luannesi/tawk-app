@@ -1,6 +1,6 @@
 # 0007. Nomes e ícones dos apps
 
-**Situação:** Aceito para os nomes; ícones substituídos por [0011](0011-icones-dos-apps-com-simbolos-lucide.md) · **Data:** 22/12/2026
+**Situação:** Aceito para os nomes; ícones substituídos por [0011](0011-simbolos-lucide-nos-apps.md) · **Data:** 22/12/2026
 
 ## Contexto
 

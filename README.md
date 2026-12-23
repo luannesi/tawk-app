@@ -60,6 +60,6 @@ Para testar no celular sem compilar, baixe o APK em *Releases* › **Versão de 
 
 - [Decisões da família](docs/adr/familia/README.md) e [decisões deste app](docs/adr/app/README.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md): fluxo, commits, telas novas e base comum
-- [STATUS.md](STATUS.md): situação e pendências
+- [situacao-projeto.md](situacao-projeto.md): situação e pendências
 - [CHANGELOG.md](CHANGELOG.md): o que mudou em cada versão
-- [docs/ASSINATURA.md](docs/ASSINATURA.md): chave de assinatura e publicação
+- [docs/assinatura-apk.md](docs/assinatura-apk.md): chave de assinatura e publicação

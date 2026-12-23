@@ -10,10 +10,10 @@ O pedido era usar os ícones Geist, da Vercel, se fosse viável. A equipe da Ver
 
 Usar o [Lucide](https://lucide.dev), de licença ISC, em linha, com traço 1,5 em grade de 24 e pontas arredondadas, a 20 dp e na cor de apoio. É o desenho livre mais próximo do estilo do Geist.
 
-- Os ícones ficam em `AppIcons`, gerado por `familia/ferramentas/gerar_icones.py`.
+- Os ícones ficam em `AppIcons`, gerado por `familia/ferramentas/gerar-icones.py`.
 - O mesmo ícone sempre significa a mesma ação, em qualquer app. O uso de cada um está escrito no próprio arquivo.
 - Sem ícone preenchido, colorido por categoria ou de outra coleção.
 
 ## Consequências
 
-O pacote de ícones do Material sai dos projetos. A licença acompanha o código em `familia/LICENCAS.md`. Se a Vercel abrir os ícones, basta trocar os desenhos no gerador.
+O pacote de ícones do Material sai dos projetos. A licença acompanha o código em `familia/licencas-terceiros.md`. Se a Vercel abrir os ícones, basta trocar os desenhos no gerador.
