@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import br.luan.familia.AppMode
 import br.luan.familia.ThemeMode
@@ -53,10 +55,11 @@ class ScreensTest {
 
     // Um teste só: o banco e as configurações ficam em memória entre os testes.
     @Test fun allModes() {
-        waitText("Suas notas")
+        waitText("Nenhuma nota ainda")
         addMeeting()
+        waitText("Hoje")
         waitText("Planejamento")
-        assertEquals(0, count("Pastas"))
+        assertEquals(0, count("Criar pasta"))
         shot("2_minimal")
 
         compose.onNodeWithText("Planejamento").performClick()
@@ -64,7 +67,13 @@ class ScreensTest {
         assertEquals(0, count("Chat"))
         shot("6_nota_minimal")
         compose.onNodeWithContentDescription("Voltar").performClick()
-        waitText("Suas notas")
+        waitText("Hoje")
+
+        // A busca é na própria tela, dentro das notas também.
+        compose.onNode(hasSetTextAction()).performTextInput("sexta")
+        waitText("o prazo é sexta")
+        compose.onNodeWithContentDescription("Limpar a busca").performClick()
+        waitText("Hoje")
 
         compose.onNodeWithContentDescription("Ajustes").performClick()
         waitText("Modo de uso")
@@ -72,7 +81,6 @@ class ScreensTest {
         shot("4_ajustes")
         compose.onNodeWithText(AppMode.ULTRA.label).performClick()
         compose.onNodeWithContentDescription("Voltar").performClick()
-        waitText("Gravar e transcrever")
         waitText("Última nota")
         assertEquals("sem busca no Zen", 0, count("Buscar"))
         shot("1_zen")

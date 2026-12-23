@@ -17,11 +17,11 @@ ICONES = {
     "chevron-right": "abrir", "chevron-up": "recolher", "circle-question-mark": "ajuda", "copy": "copiar",
     "clipboard-paste": "colar", "download": "importar ou baixar", "ellipsis-vertical": "mais opções",
     "external-link": "abrir fora do app", "info": "informação", "link": "link", "list-filter": "filtrar",
-    "lock": "privacidade", "menu": "menu lateral", "minus": "diminuir", "pencil": "editar", "plus": "adicionar",
+    "list": "listas", "list-checks": "selecionar várias", "lock": "privacidade", "minus": "diminuir", "pencil": "editar", "plus": "adicionar",
     "refresh-cw": "sincronizar", "search": "buscar", "send": "enviar", "settings": "ajustes",
     "share-2": "compartilhar", "star": "favorito", "tag": "etiqueta", "trash-2": "excluir",
     "triangle-alert": "atenção", "undo-2": "desfazer", "x": "fechar ou remover", "folder": "pasta",
-    "history": "recentes", "cloud": "nuvem", "arrow-up-down": "ordenar", "eraser": "limpar",
+    "history": "recentes", "timer": "desligar sozinho", "cloud": "nuvem", "arrow-up-down": "ordenar", "eraser": "limpar",
     # Conteúdo
     "image": "imagem", "text": "texto", "mic": "voz", "square": "parar", "sparkles": "IA",
     "calendar": "calendário", "users": "participantes", "file-text": "documento ou PDF",

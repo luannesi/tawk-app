@@ -171,6 +171,12 @@ object AppIcons {
         )
     }
 
+    /** Listas. */
+    val List: ImageVector by lazy { line("M3 5h.01 M3 12h.01 M3 19h.01 M8 5h13 M8 12h13 M8 19h13") }
+
+    /** Selecionar várias. */
+    val ListChecks: ImageVector by lazy { line("M13 5h8 M13 12h8 M13 19h8 M0 0m3 17 2 2 4-4 M0 0m3 7 2 2 4-4") }
+
     /** Filtrar. */
     val ListFilter: ImageVector by lazy { line("M2 5h20 M6 12h12 M9 19h6") }
 
@@ -183,9 +189,6 @@ object AppIcons {
     val Lock: ImageVector by lazy {
         line("M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z M7 11V7a5 5 0 0 1 10 0v4")
     }
-
-    /** Menu lateral. */
-    val Menu: ImageVector by lazy { line("M4 5h16 M4 12h16 M4 19h16") }
 
     /** Voz. */
     val Mic: ImageVector by lazy {
@@ -313,6 +316,9 @@ object AppIcons {
 
     /** Texto. */
     val Text: ImageVector by lazy { line("M21 5H3 M15 12H3 M17 19H3") }
+
+    /** Desligar sozinho. */
+    val Timer: ImageVector by lazy { line("M10 2L14 2 M12 14L15 11 M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z") }
 
     /** Excluir. */
     val Trash2: ImageVector by lazy {

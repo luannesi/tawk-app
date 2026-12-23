@@ -9,19 +9,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import br.luan.familia.Familia
-import br.luan.familia.LineIcon
 import br.luan.familia.Space
 import br.luan.familia.ThinDivider
 import com.snowflakes.notes.data.Meeting
@@ -46,7 +38,7 @@ fun Meeting.preview(): String? =
         .firstOrNull { it.isNotBlank() }
 
 @Composable
-fun MeetingRow(meeting: Meeting, onClick: () -> Unit) {
+fun MeetingRow(meeting: Meeting, hourOnly: Boolean = false, found: String? = null, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -59,10 +51,11 @@ fun MeetingRow(meeting: Meeting, onClick: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        val preview = meeting.preview()
+        val preview = if (found == null) meeting.preview() else null
+        val start = meeting.startedAt ?: meeting.createdAt
         Text(
             buildString {
-                append(formatDateTime(meeting.startedAt ?: meeting.createdAt))
+                append(if (hourOnly) formatTime(start) else formatDateTime(start))
                 if (preview != null) append(" · ").append(preview)
             },
             style = MaterialTheme.typography.labelSmall,
@@ -70,21 +63,9 @@ fun MeetingRow(meeting: Meeting, onClick: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        if (found != null) Text(found, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     ThinDivider(Modifier.padding(horizontal = Space.screen))
-}
-
-/** Ação principal da tela, flutuando na zona do polegar. */
-@Composable
-fun MainAction(icon: ImageVector, description: String, onClick: () -> Unit) {
-    val t = Familia.tokens
-    FloatingActionButton(
-        onClick = onClick,
-        shape = CircleShape,
-        containerColor = t.accent,
-        contentColor = t.onAccent,
-        elevation = FloatingActionButtonDefaults.elevation(6.dp, 6.dp, 6.dp, 6.dp),
-    ) { LineIcon(icon, description, tint = t.onAccent) }
 }
 
 /** Texto da reunião em Markdown, usado para compartilhar e exportar. */

@@ -22,7 +22,6 @@ import com.snowflakes.notes.ui.screens.FolderScreen
 import com.snowflakes.notes.ui.screens.FoldersScreen
 import com.snowflakes.notes.ui.screens.HomeScreen
 import com.snowflakes.notes.ui.screens.MeetingScreen
-import com.snowflakes.notes.ui.screens.SearchScreen
 import com.snowflakes.notes.ui.screens.SettingsScreen
 import com.snowflakes.notes.ui.screens.TemplatesScreen
 
@@ -51,10 +50,8 @@ class MainActivity : ComponentActivity() {
                         HomeScreen(
                             openMeeting = { nav.navigate("meeting/$it") },
                             record = { nav.navigate("meeting/$it?record=true") },
-                            openSearch = { nav.navigate("search") },
                             openAsk = { nav.navigate("ask") },
                             openFolders = { nav.navigate("folders") },
-                            openFolder = { nav.navigate("folder/$it") },
                             openSettings = { nav.navigate("settings") },
                         )
                     }
@@ -74,9 +71,6 @@ class MainActivity : ComponentActivity() {
                             startRecording = entry.arguments?.getBoolean("record") ?: false,
                             onBack = { nav.popBackStack() },
                         )
-                    }
-                    composable("search") {
-                        SearchScreen(onBack = { nav.popBackStack() }, openMeeting = { nav.navigate("meeting/$it") })
                     }
                     composable("ask") { AskScreen(onBack = { nav.popBackStack() }) }
                     composable("folders") {

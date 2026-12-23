@@ -141,6 +141,7 @@ fun AppRow(
     icon: ImageVector? = null,
     inset: Dp = Space.screen,
     color: Color = Familia.tokens.text,
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -151,6 +152,7 @@ fun AppRow(
             val tint = if (color == Familia.tokens.text) Familia.tokens.text2 else color
             LineIcon(icon, null, Modifier.padding(end = Space.l).size(Size.icon), tint)
         }
+        if (leading != null) Row(Modifier.padding(end = Space.l)) { leading() }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = color)
             if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium, color = Familia.tokens.text2)
