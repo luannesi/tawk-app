@@ -12,4 +12,4 @@ labels: bug
 
 **Versão do app, celular e Android**
 
-**Modo (Minimalista ou Completo)**
+**Modo (Ultra minimalista, Minimalista ou Avançado)**

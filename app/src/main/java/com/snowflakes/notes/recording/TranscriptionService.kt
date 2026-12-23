@@ -22,6 +22,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.size
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -57,15 +58,16 @@ object RecordingManager {
     }
 
     fun start(context: Context, meetingId: Long, language: String) {
-        val intent = Intent(context, TranscriptionService::class.java)
-            .putExtra(TranscriptionService.EXTRA_MEETING_ID, meetingId)
-            .putExtra(TranscriptionService.EXTRA_LANGUAGE, language)
+        val intent =
+            Intent(context, TranscriptionService::class.java)
+                .putExtra(TranscriptionService.EXTRA_MEETING_ID, meetingId)
+                .putExtra(TranscriptionService.EXTRA_LANGUAGE, language)
         ContextCompat.startForegroundService(context, intent)
     }
 
     fun stop(context: Context) {
         context.startService(
-            Intent(context, TranscriptionService::class.java).setAction(TranscriptionService.ACTION_STOP)
+            Intent(context, TranscriptionService::class.java).setAction(TranscriptionService.ACTION_STOP),
         )
     }
 }
@@ -80,11 +82,11 @@ object RecordingManager {
  * com os sons do sistema silenciados enquanto a transcrição estiver ligada.
  */
 class TranscriptionService : Service() {
-
     private val handler = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
     private var meetingId: Long = -1
     private var language: String = "pt-BR"
+
     @Volatile private var running = false
     private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
@@ -92,6 +94,7 @@ class TranscriptionService : Service() {
     @Volatile private var continuousMode = false
     private var continuousGotResult = false
     private var audioThread: Thread? = null
+
     @Volatile private var audioOut: OutputStream? = null
     private var readSide: ParcelFileDescriptor? = null
 
@@ -119,9 +122,12 @@ class TranscriptionService : Service() {
         meetingId = id
         language = intent?.getStringExtra(EXTRA_LANGUAGE) ?: "pt-BR"
 
-        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        } else 0
+        val type =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            } else {
+                0
+            }
         ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), type)
 
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
@@ -165,17 +171,18 @@ class TranscriptionService : Service() {
         continuousMode = true
         continuousGotResult = false
         val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val record = try {
-            AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                maxOf(minBuffer, SAMPLE_RATE * 2),
-            )
-        } catch (e: Exception) {
-            null
-        }
+        val record =
+            try {
+                AudioRecord(
+                    MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                    SAMPLE_RATE,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    maxOf(minBuffer, SAMPLE_RATE * 2),
+                )
+            } catch (e: Exception) {
+                null
+            }
         if (record == null || record.state != AudioRecord.STATE_INITIALIZED) {
             record?.release()
             Log.w(TAG, "AudioRecord indisponível, usando modo em ciclos")
@@ -184,24 +191,28 @@ class TranscriptionService : Service() {
             return
         }
         record.startRecording()
-        audioThread = Thread {
-            val buffer = ByteArray(3200) // 100 ms de áudio
-            try {
-                while (running && continuousMode) {
-                    val n = record.read(buffer, 0, buffer.size)
-                    if (n <= 0) continue
-                    try {
-                        audioOut?.write(buffer, 0, n)
-                    } catch (e: IOException) {
-                        // A sessão de reconhecimento fechou o canal; descarta até a próxima abrir.
-                        audioOut = null
+        audioThread =
+            Thread {
+                val buffer = ByteArray(3200) // 100 ms de áudio
+                try {
+                    while (running && continuousMode) {
+                        val n = record.read(buffer, 0, buffer.size)
+                        if (n <= 0) continue
+                        try {
+                            audioOut?.write(buffer, 0, n)
+                        } catch (e: IOException) {
+                            // A sessão de reconhecimento fechou o canal; descarta até a próxima abrir.
+                            audioOut = null
+                        }
                     }
+                } finally {
+                    record.stop()
+                    record.release()
                 }
-            } finally {
-                record.stop()
-                record.release()
+            }.apply {
+                name = "mic"
+                start()
             }
-        }.apply { name = "mic"; start() }
         openSession()
     }
 
@@ -213,81 +224,89 @@ class TranscriptionService : Service() {
         readSide = pipe[0]
         audioOut = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
 
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
-            putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)
-            putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
-            putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
-            putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
-            putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, SAMPLE_RATE)
-        }
-        val r = recognizer ?: createRecognizer().also {
-            it.setRecognitionListener(continuousListener)
-            recognizer = it
-        }
+        val intent =
+            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+                putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_AUDIO_SOURCE)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, SAMPLE_RATE)
+            }
+        val r =
+            recognizer ?: createRecognizer().also {
+                it.setRecognitionListener(continuousListener)
+                recognizer = it
+            }
         r.startListening(intent)
     }
 
-    private val continuousListener = object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) {}
-        override fun onBeginningOfSpeech() {}
-        override fun onRmsChanged(rmsdB: Float) {}
-        override fun onBufferReceived(buffer: ByteArray?) {}
-        override fun onEndOfSpeech() {}
-        override fun onEvent(eventType: Int, params: Bundle?) {}
+    private val continuousListener =
+        object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {}
 
-        override fun onPartialResults(partialResults: Bundle?) {
-            RecordingManager.set(RecordingState(meetingId = meetingId, partial = firstResult(partialResults)))
-        }
+            override fun onBeginningOfSpeech() {}
 
-        override fun onSegmentResults(segmentResults: Bundle) {
-            continuousGotResult = true
-            saveSegment(firstResult(segmentResults))
-            RecordingManager.set(RecordingState(meetingId = meetingId))
-        }
+            override fun onRmsChanged(rmsdB: Float) {}
 
-        override fun onResults(results: Bundle?) {
-            // Alguns serviços entregam o último trecho aqui.
-            continuousGotResult = true
-            saveSegment(firstResult(results))
-            RecordingManager.set(RecordingState(meetingId = meetingId))
-            reopenLater()
-        }
+            override fun onBufferReceived(buffer: ByteArray?) {}
 
-        override fun onEndOfSegmentedSession() {
-            reopenLater()
-        }
+            override fun onEndOfSpeech() {}
 
-        override fun onError(error: Int) {
-            if (!running) return
-            Log.w(TAG, "Erro no modo contínuo: $error")
-            if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
-                RecordingManager.set(RecordingState(error = "Permissão de microfone negada."))
-                stopEverything()
-                return
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+
+            override fun onPartialResults(partialResults: Bundle?) {
+                RecordingManager.set(RecordingState(meetingId = meetingId, partial = firstResult(partialResults)))
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
-            ) {
-                // Pede ao sistema para baixar o pacote de voz do idioma para as próximas vezes.
-                runCatching {
-                    recognizer?.triggerModelDownload(Intent().putExtra(RecognizerIntent.EXTRA_LANGUAGE, language))
+
+            override fun onSegmentResults(segmentResults: Bundle) {
+                continuousGotResult = true
+                saveSegment(firstResult(segmentResults))
+                RecordingManager.set(RecordingState(meetingId = meetingId))
+            }
+
+            override fun onResults(results: Bundle?) {
+                // Alguns serviços entregam o último trecho aqui.
+                continuousGotResult = true
+                saveSegment(firstResult(results))
+                RecordingManager.set(RecordingState(meetingId = meetingId))
+                reopenLater()
+            }
+
+            override fun onEndOfSegmentedSession() {
+                reopenLater()
+            }
+
+            override fun onError(error: Int) {
+                if (!running) return
+                Log.w(TAG, "Erro no modo contínuo: $error")
+                if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                    RecordingManager.set(RecordingState(error = "Permissão de microfone negada."))
+                    stopEverything()
+                    return
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
+                ) {
+                    // Pede ao sistema para baixar o pacote de voz do idioma para as próximas vezes.
+                    runCatching {
+                        recognizer?.triggerModelDownload(Intent().putExtra(RecognizerIntent.EXTRA_LANGUAGE, language))
+                    }
+                }
+                if (!continuousGotResult) {
+                    // O serviço de voz não aceita o modo contínuo: troca para o modo em ciclos.
+                    switchToCycling()
+                } else {
+                    recognizer?.destroy()
+                    recognizer = null
+                    reopenLater(500)
                 }
             }
-            if (!continuousGotResult) {
-                // O serviço de voz não aceita o modo contínuo: troca para o modo em ciclos.
-                switchToCycling()
-            } else {
-                recognizer?.destroy()
-                recognizer = null
-                reopenLater(500)
-            }
         }
-    }
 
     private fun reopenLater(delayMs: Long = 100) {
         if (!running || !continuousMode) return
@@ -321,24 +340,26 @@ class TranscriptionService : Service() {
         startListeningCycle()
     }
 
-    private fun cycleIntent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-        putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
-        putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L)
-        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L)
-        putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
-    }
+    private fun cycleIntent() =
+        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 5000L)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        }
 
     private fun startListeningCycle() {
         if (!running || continuousMode) return
         // Recria o reconhecedor a cada ciclo: em vários aparelhos reaproveitar faz ele parar de vez.
         recognizer?.destroy()
-        recognizer = SpeechRecognizer.createSpeechRecognizer(this).also {
-            it.setRecognitionListener(cycleListener)
-            it.startListening(cycleIntent())
-        }
+        recognizer =
+            SpeechRecognizer.createSpeechRecognizer(this).also {
+                it.setRecognitionListener(cycleListener)
+                it.startListening(cycleIntent())
+            }
     }
 
     private fun restartCycle(delayMs: Long = 100) {
@@ -346,42 +367,48 @@ class TranscriptionService : Service() {
         handler.postDelayed({ startListeningCycle() }, delayMs)
     }
 
-    private val cycleListener = object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) {}
-        override fun onBeginningOfSpeech() {}
-        override fun onRmsChanged(rmsdB: Float) {}
-        override fun onBufferReceived(buffer: ByteArray?) {}
-        override fun onEndOfSpeech() {}
-        override fun onEvent(eventType: Int, params: Bundle?) {}
+    private val cycleListener =
+        object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {}
 
-        override fun onPartialResults(partialResults: Bundle?) {
-            RecordingManager.set(RecordingState(meetingId = meetingId, partial = firstResult(partialResults)))
-        }
+            override fun onBeginningOfSpeech() {}
 
-        override fun onResults(results: Bundle?) {
-            saveSegment(firstResult(results))
-            RecordingManager.set(RecordingState(meetingId = meetingId))
-            restartCycle()
-        }
+            override fun onRmsChanged(rmsdB: Float) {}
 
-        override fun onError(error: Int) {
-            if (!running) return
-            when (error) {
-                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
-                    RecordingManager.set(RecordingState(error = "Permissão de microfone negada."))
-                    stopEverything()
+            override fun onBufferReceived(buffer: ByteArray?) {}
+
+            override fun onEndOfSpeech() {}
+
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+
+            override fun onPartialResults(partialResults: Bundle?) {
+                RecordingManager.set(RecordingState(meetingId = meetingId, partial = firstResult(partialResults)))
+            }
+
+            override fun onResults(results: Bundle?) {
+                saveSegment(firstResult(results))
+                RecordingManager.set(RecordingState(meetingId = meetingId))
+                restartCycle()
+            }
+
+            override fun onError(error: Int) {
+                if (!running) return
+                when (error) {
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
+                        RecordingManager.set(RecordingState(error = "Permissão de microfone negada."))
+                        stopEverything()
+                    }
+                    SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> {
+                        RecordingManager.set(
+                            RecordingState(error = "O idioma $language não está disponível no reconhecimento de voz."),
+                        )
+                        stopEverything()
+                    }
+                    // Silêncio, nada reconhecido, ocupado, rede: só recomeça.
+                    else -> restartCycle(if (error == SpeechRecognizer.ERROR_NETWORK) 1000 else 250)
                 }
-                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED -> {
-                    RecordingManager.set(
-                        RecordingState(error = "O idioma $language não está disponível no reconhecimento de voz.")
-                    )
-                    stopEverything()
-                }
-                // Silêncio, nada reconhecido, ocupado, rede: só recomeça.
-                else -> restartCycle(if (error == SpeechRecognizer.ERROR_NETWORK) 1000 else 250)
             }
         }
-    }
 
     private fun muteSystemSounds() {
         val am = getSystemService(AudioManager::class.java) ?: return
@@ -404,18 +431,24 @@ class TranscriptionService : Service() {
     // ---------------- Comum ----------------
 
     private fun buildNotification(): Notification {
-        val open = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_MEETING_ID, meetingId)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val stop = PendingIntent.getService(
-            this, 1,
-            Intent(this, TranscriptionService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
-        return NotificationCompat.Builder(this, SnowflakesApp.RECORDING_CHANNEL)
+        val open =
+            PendingIntent.getActivity(
+                this,
+                0,
+                Intent(this, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_MEETING_ID, meetingId)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        val stop =
+            PendingIntent.getService(
+                this,
+                1,
+                Intent(this, TranscriptionService::class.java).setAction(ACTION_STOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        return NotificationCompat
+            .Builder(this, SnowflakesApp.RECORDING_CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle("Transcrevendo a reunião")
             .setContentText("Toque em Parar quando terminar. O áudio não é guardado.")

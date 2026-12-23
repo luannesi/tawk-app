@@ -6,7 +6,7 @@ Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 
 - **Transcrição no aparelho**: transcreve pelo microfone com o reconhecimento de voz do Android, sem bot na chamada. O áudio nunca é gravado em arquivo, só o texto.
 - **Notas com IA**: você escreve notas soltas durante a reunião e o Claude junta tudo com a transcrição em notas organizadas (resumo, decisões, próximos passos com responsáveis).
-- **Templates**: Geral, 1:1, Vendas/Discovery, Entrevista e Standup, editáveis, além dos seus.
+- **Modelos de nota**: Geral, 1:1, Vendas/Discovery, Entrevista e Standup, editáveis, além dos seus.
 - **Chat**: pergunte sobre uma reunião, sobre uma pasta inteira ou sobre todas as reuniões.
 - **Recipes**: atalhos prontos (e-mail de follow-up, itens de ação, mensagem para o Slack, feedback de coaching...).
 - **Busca** em títulos, notas, transcrições e participantes.
@@ -16,13 +16,14 @@ Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 
 ## Modos de uso
 
-Instalação nova começa no **Minimalista**. Trocar de modo não apaga nada.
+Instalação nova começa no **Minimalista**. A troca fica em Ajustes e não apaga nada.
 
-| | Minimalista | Completo |
-|---|---|---|
-| Tela inicial | Suas notas | Mais perguntas, calendário e pastas |
-| Nota | Notas e transcrição | Mais chat, participantes e pastas |
-| Notas com IA | Pelo app Claude, template Geral | Escolha de template e chave da API opcional |
+| | Ultra minimalista | Minimalista | Avançado |
+|---|---|---|---|
+| Tela inicial | Suas notas e o microfone | Suas notas e busca | Mais perguntas, calendário e pastas |
+| Botão principal | Grava na hora | Cria uma nota | Cria uma nota |
+| Nota | Só o texto transcrito | Notas e transcrição | Mais chat, participantes e pastas |
+| Notas com IA | Não | Pelo app Claude, modelo Geral | Escolha do modelo e chave da API opcional |
 
 ## Instalar
 
@@ -31,8 +32,8 @@ Baixe o APK em *Releases*, abra no Android e permita instalar de fontes desconhe
 ## Como usar
 
 1. Toque em **Nova nota**, depois em **Transcrever**.
-2. Ao final, toque em **Enviar para o Claude**: o app Claude abre com suas notas, a transcrição e o template, e usa o seu plano. Copie a resposta e toque em **Colar resposta** para guardar as notas no app.
-3. Opcional, no modo Completo: com uma chave da API da Anthropic (console.anthropic.com) em **Configurações**, as notas e o chat são gerados dentro do app.
+2. Ao final, toque em **Enviar para o Claude**: o app Claude abre com suas notas, a transcrição e o modelo de nota, e usa o seu plano. Copie a resposta e toque em **Colar resposta** para guardar as notas no app.
+3. Opcional, no Avançado: com uma chave da API da Anthropic (console.anthropic.com) em **Ajustes**, as notas e o chat são gerados dentro do app.
 
 ## Limites conhecidos
 
@@ -46,14 +47,19 @@ Kotlin, Jetpack Compose (Material 3), Room, DataStore, Navigation Compose e o SD
 
 ## Desenvolvimento
 
-JDK 17 ou mais novo e Android SDK.
+JDK 21 e Android SDK. Kotlin e Jetpack Compose, com a mesma base dos outros apps da família.
 
 ```bash
-./gradlew testDebugUnitTest    # testes; imagens das telas em app/build/screenshots
-./gradlew assembleDebug   # APK de teste
+./gradlew ktlintCheck testDebugUnitTest   # estilo e testes; imagens das telas em app/build/screenshots
+./gradlew :app:assemblePrevia              # versão de teste, que instala ao lado da normal
 ```
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): fluxo, commits e versões
-- [STATUS.md](STATUS.md): pendências e decisões
+Para testar no celular sem compilar, baixe o APK em *Releases* › **Versão de teste**.
+
+## Documentação
+
+- [Decisões da família](docs/adr/familia/README.md) e [decisões deste app](docs/adr/app/README.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md): fluxo, commits, telas novas e base comum
+- [STATUS.md](STATUS.md): situação e pendências
 - [CHANGELOG.md](CHANGELOG.md): o que mudou em cada versão
 - [docs/ASSINATURA.md](docs/ASSINATURA.md): chave de assinatura e publicação

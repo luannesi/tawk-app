@@ -1,11 +1,12 @@
 package com.snowflakes.notes
 
 import com.snowflakes.notes.ai.Prompts
+import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.data.BuiltInTemplates
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.data.Settings
-import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.ui.components.meetingAsMarkdown
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

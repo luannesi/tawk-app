@@ -2,13 +2,19 @@ package com.snowflakes.notes
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.printToString
+import br.luan.familia.AppMode
+import br.luan.familia.ThemeMode
 import com.snowflakes.notes.data.Meeting
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -20,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Abre o app de verdade nos dois modos e salva imagens das telas para revisão. */
+/** Abre o app de verdade nos três modos e salva imagens das telas para revisão. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w393dp-h851dp-xhdpi")
@@ -40,36 +46,48 @@ class ScreensTest {
 
     private fun waitText(text: String) = waitFor(text) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun addMeeting() = runBlocking {
-        app.repository.createMeeting(Meeting(title = "Planejamento", myNotes = "Revisar o prazo", transcript = "o prazo é sexta"))
-    }
+    private fun addMeeting() =
+        runBlocking {
+            app.repository.createMeeting(Meeting(title = "Planejamento", myNotes = "Revisar o prazo", transcript = "o prazo é sexta"))
+        }
 
     // Um teste só: o banco e as configurações ficam em memória entre os testes.
-    @Test fun bothModes() {
+    @Test fun allModes() {
         waitText("Suas notas")
         addMeeting()
         waitText("Planejamento")
         assertEquals(0, count("Pastas"))
-        shot("minimalista")
+        shot("2_minimalista")
 
         compose.onNodeWithText("Planejamento").performClick()
         waitText("Transcrição")
         assertEquals(0, count("Chat"))
-        shot("minimalista_nota")
+        shot("6_nota_minimalista")
         compose.onNodeWithContentDescription("Voltar").performClick()
         waitText("Suas notas")
 
-        compose.onNodeWithContentDescription("Configurações").performClick()
+        compose.onNodeWithContentDescription("Ajustes").performClick()
         waitText("Modo de uso")
-        assertEquals(0, count("IA"))
-        shot("minimalista_configuracoes")
-        compose.onNodeWithText("Completo").performClick()
-        waitText("IA")
-        shot("completo_configuracoes")
+        assertEquals(0, count("Notas com IA"))
+        shot("4_ajustes")
+        compose.onNodeWithText(AppMode.ULTRA.label).performClick()
         compose.onNodeWithContentDescription("Voltar").performClick()
+        waitFor("botão de gravar") { described("Gravar e transcrever") == 1 }
+        assertEquals(0, described("Buscar"))
+        shot("1_ultra")
+
+        runBlocking {
+            app.repository.settings.setMode(AppMode.FULL)
+            app.repository.settings.setTheme(ThemeMode.DARK)
+        }
         waitText("Pastas")
-        shot("completo")
+        shot("3_avancado_escuro")
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        waitText("Notas com IA")
+        shot("5_ajustes_avancado_escuro")
     }
+
+    private fun described(text: String) = compose.onAllNodesWithContentDescription(text).fetchSemanticsNodes().size
 
     private fun shot(name: String) {
         compose.waitForIdle()

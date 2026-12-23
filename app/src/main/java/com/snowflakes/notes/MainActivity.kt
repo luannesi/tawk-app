@@ -7,11 +7,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import br.luan.familia.FamiliaTheme
+import br.luan.familia.ThemeMode
+import br.luan.familia.isDark
 import com.snowflakes.notes.ui.screens.AskScreen
 import com.snowflakes.notes.ui.screens.FolderScreen
 import com.snowflakes.notes.ui.screens.FoldersScreen
@@ -20,10 +24,8 @@ import com.snowflakes.notes.ui.screens.MeetingScreen
 import com.snowflakes.notes.ui.screens.SearchScreen
 import com.snowflakes.notes.ui.screens.SettingsScreen
 import com.snowflakes.notes.ui.screens.TemplatesScreen
-import com.snowflakes.notes.ui.theme.SnowflakesTheme
 
 class MainActivity : ComponentActivity() {
-
     /** Reunião a abrir quando a pessoa toca na notificação de transcrição. */
     private val pendingMeeting = mutableStateOf<Long?>(null)
 
@@ -32,7 +34,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         readIntent(intent)
         setContent {
-            SnowflakesTheme {
+            val settings by app.repository.settings.settings
+                .collectAsStateWithLifecycle(initialValue = null)
+            FamiliaTheme(dark = (settings?.theme ?: ThemeMode.SYSTEM).isDark()) {
                 val nav = rememberNavController()
                 val open = pendingMeeting.value
                 LaunchedEffect(open) {
@@ -45,6 +49,7 @@ class MainActivity : ComponentActivity() {
                     composable("home") {
                         HomeScreen(
                             openMeeting = { nav.navigate("meeting/$it") },
+                            record = { nav.navigate("meeting/$it?record=true") },
                             openSearch = { nav.navigate("search") },
                             openAsk = { nav.navigate("ask") },
                             openFolders = { nav.navigate("folders") },
@@ -53,11 +58,19 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable(
-                        "meeting/{id}",
-                        arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                        "meeting/{id}?record={record}",
+                        arguments =
+                            listOf(
+                                navArgument("id") { type = NavType.LongType },
+                                navArgument("record") {
+                                    type = NavType.BoolType
+                                    defaultValue = false
+                                },
+                            ),
                     ) { entry ->
                         MeetingScreen(
                             meetingId = entry.arguments?.getLong("id") ?: 0L,
+                            startRecording = entry.arguments?.getBoolean("record") ?: false,
                             onBack = { nav.popBackStack() },
                         )
                     }

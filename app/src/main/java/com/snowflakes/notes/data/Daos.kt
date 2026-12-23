@@ -36,7 +36,7 @@ interface MeetingDao {
            OR enhancedNotes LIKE '%' || :q || '%'
            OR attendees LIKE '%' || :q || '%'
         ORDER BY createdAt DESC
-        """
+        """,
     )
     fun search(q: String): Flow<List<Meeting>>
 

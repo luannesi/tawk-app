@@ -10,8 +10,8 @@ import com.snowflakes.notes.data.AppDatabase
 import com.snowflakes.notes.data.Repository
 import com.snowflakes.notes.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class SnowflakesApp : Application() {
@@ -31,9 +31,12 @@ class SnowflakesApp : Application() {
         appScope.launch { settings.keepInitialMode() }
         appScope.launch { repository.seedTemplatesIfEmpty() }
 
-        val channel = NotificationChannel(
-            RECORDING_CHANNEL, "Transcrição em andamento", NotificationManager.IMPORTANCE_LOW
-        )
+        val channel =
+            NotificationChannel(
+                RECORDING_CHANNEL,
+                "Transcrição em andamento",
+                NotificationManager.IMPORTANCE_LOW,
+            )
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 

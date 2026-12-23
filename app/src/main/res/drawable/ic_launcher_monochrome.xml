@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Versão de uma cor: o sistema aplica a cor do tema, e a linha do meio fica mais suave. -->
+<!-- Gerado por familia/ferramentas/gerar_icone_do_app.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M40 46 V35 H68 V46 M54 62 V73"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M34 54 H74"
-        android:strokeColor="#99FFFFFF"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    <group android:translateX="36" android:translateY="36" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:pathData="M2 10v3" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M6 6v11" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M10 3v18" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M14 8v7" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M18 5v13" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M22 10v3" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
 </vector>

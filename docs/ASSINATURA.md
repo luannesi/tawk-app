@@ -22,4 +22,4 @@ publicadas usam uma chave fixa, guardada por você e nos *secrets* do GitHub, nu
 
 As versões anteriores usavam uma chave de teste. A primeira versão com a chave fixa exige desinstalar a antiga, o que apaga os dados do app: antes disso, compartilhe ou copie o que quiser guardar. Dali em diante, as atualizações entram por cima.
 
-O APK da CI (`tawk-debug`) serve só para testar: a chave dele muda e ele não atualiza o app publicado.
+A versão de teste usa outra chave e outro identificador: instala ao lado da publicada e não a atualiza ([0008](adr/familia/0008-identidade-assinatura-e-versao-de-teste.md)).

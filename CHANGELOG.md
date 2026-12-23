@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-23
+
+### Adicionado
+- Modo **Ultra minimalista**: um toque no microfone já começa a transcrever, e o texto fica pronto para compartilhar.
+- Escolha de tema: sistema, claro ou escuro.
+
+### Alterado
+- Novo ícone: as ondas de áudio do Lucide, em uma só cor, no padrão novo da família.
+- Mesma base dos outros apps da família: tema, componentes, ícones Lucide em linha e tela **Ajustes** ([ADRs](docs/adr/familia/README.md)).
+- O modo Completo agora se chama **Avançado**. Quem já o usava continua nele.
+- "Configurações" passa a ser **Ajustes** e salva cada escolha na hora, sem botão Salvar.
+- As abas da nota viraram filtros, no mesmo desenho dos outros apps, e "templates" passam a se chamar modelos de nota.
+
 ## [0.5.0] - 2026-12-22
 
 ### Adicionado

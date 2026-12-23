@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Tawk"
 include(":app")
+include(":familia")

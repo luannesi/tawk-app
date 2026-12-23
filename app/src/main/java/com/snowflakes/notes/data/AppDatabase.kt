@@ -23,8 +23,11 @@ class Converters {
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun meetings(): MeetingDao
+
     abstract fun folders(): FolderDao
+
     abstract fun templates(): TemplateDao
+
     abstract fun chat(): ChatDao
 
     companion object {

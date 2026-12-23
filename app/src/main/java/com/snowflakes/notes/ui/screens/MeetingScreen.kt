@@ -8,6 +8,7 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,30 +19,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentPaste
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -75,28 +66,41 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import br.luan.familia.AppDialog
+import br.luan.familia.AppFilterChip
+import br.luan.familia.AppIcons
+import br.luan.familia.AppTopBar
+import br.luan.familia.ChoiceRow
+import br.luan.familia.Familia
+import br.luan.familia.IconAction
+import br.luan.familia.LineIcon
+import br.luan.familia.PrimaryButton
+import br.luan.familia.QuietButton
+import br.luan.familia.SecondaryButton
+import br.luan.familia.Space
+import br.luan.familia.ThinDivider
 import com.snowflakes.notes.app
-import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.data.ChatScope
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.recording.RecordingManager
 import com.snowflakes.notes.ui.components.ChatPanel
-import com.snowflakes.notes.ui.components.ChoiceRow
 import com.snowflakes.notes.ui.components.MarkdownText
 import com.snowflakes.notes.ui.components.copyText
 import com.snowflakes.notes.ui.components.formatDateTime
 import com.snowflakes.notes.ui.components.meetingAsMarkdown
 import com.snowflakes.notes.ui.components.meetingRecipes
-import com.snowflakes.notes.ui.components.shareText
 import com.snowflakes.notes.ui.components.readClipboard
 import com.snowflakes.notes.ui.components.sendToClaudeApp
+import com.snowflakes.notes.ui.components.shareText
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
-fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
+fun MeetingScreen(meetingId: Long, onBack: () -> Unit, startRecording: Boolean = false) {
     val context = LocalContext.current
     val app = context.app
     val repo = app.repository
@@ -139,34 +143,60 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
     }
 
     val isThisRecording = recording.meetingId == meetingId
-    val full = settings?.mode == AppMode.FULL
+    val full = settings?.mode?.isFull == true
+    val ultra = settings?.mode?.isUltra == true
     val language = settings?.language ?: "pt-BR"
-    val permissions = buildList {
-        add(Manifest.permission.RECORD_AUDIO)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
-    }
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        if (result[Manifest.permission.RECORD_AUDIO] == true) RecordingManager.start(context, meetingId, language)
-        else Toast.makeText(context, "Sem acesso ao microfone não dá para transcrever.", Toast.LENGTH_LONG).show()
-    }
+    val permissions =
+        buildList {
+            add(Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            if (result[Manifest.permission.RECORD_AUDIO] == true) {
+                RecordingManager.start(context, meetingId, language)
+            } else {
+                Toast.makeText(context, "Sem acesso ao microfone não dá para transcrever.", Toast.LENGTH_LONG).show()
+            }
+        }
+
     fun toggleRecording() {
         if (isThisRecording) {
             RecordingManager.stop(context)
             return
         }
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
-        if (granted) RecordingManager.start(context, meetingId, language)
-        else permissionLauncher.launch(permissions.toTypedArray())
+        val granted =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            RecordingManager.start(context, meetingId, language)
+        } else {
+            permissionLauncher.launch(permissions.toTypedArray())
+        }
     }
 
     LaunchedEffect(recording.error) {
         recording.error?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
 
+    // No Ultra minimalista, o botão da tela inicial já começa a transcrever, uma única vez por nota.
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(settings == null) {
+        if (startRecording && !started && settings != null) {
+            started = true
+            if (!recording.isRecording) toggleRecording()
+        }
+    }
+
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    // O chat só existe no modo Completo.
-    val shownTab = if (full) tab else tab.coerceAtMost(1)
+    // O chat só existe no Avançado.
+    // No Ultra minimalista só existe o texto transcrito, sem abas.
+    val shownTab =
+        when {
+            ultra -> 1
+            full -> tab
+            else -> tab.coerceAtMost(1)
+        }
     var menuOpen by remember { mutableStateOf(false) }
     var shareDialog by remember { mutableStateOf(false) }
     var folderDialog by remember { mutableStateOf(false) }
@@ -175,27 +205,41 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar") }
-                },
-                title = {},
-                colors = com.snowflakes.notes.ui.components.appTopBarColors(),
-                actions = {
-                    IconButton(onClick = { shareDialog = true }) { Icon(Icons.Outlined.Share, "Compartilhar") }
-                    if (full) IconButton(onClick = {
+            AppTopBar(if (ultra) "Transcrição" else "Nota", onBack = onBack) {
+                IconAction(AppIcons.Share2, "Compartilhar", {
+                    val m = meeting
+                    if (ultra && m != null) {
+                        val current = m.copy(title = title, myNotes = myNotes)
+                        shareText(context, current.title, meetingAsMarkdown(current, includeTranscript = true))
+                    } else {
+                        shareDialog = true
+                    }
+                })
+                if (full) {
+                    IconAction(AppIcons.Copy, "Copiar", {
                         meeting?.let { copyText(context, meetingAsMarkdown(it.copy(title = title, myNotes = myNotes), false)) }
-                    }) { Icon(Icons.Outlined.ContentCopy, "Copiar") }
+                    })
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Outlined.MoreVert, "Mais") }
+                        IconAction(AppIcons.EllipsisVertical, "Mais opções", { menuOpen = true })
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            if (full) DropdownMenuItem(text = { Text("Mover para pasta") }, onClick = { menuOpen = false; folderDialog = true })
-                            if (full) DropdownMenuItem(text = { Text("Participantes") }, onClick = { menuOpen = false; attendeesDialog = true })
-                            DropdownMenuItem(text = { Text("Excluir nota") }, onClick = { menuOpen = false; deleteDialog = true })
+                            DropdownMenuItem(text = { Text("Mover para pasta") }, onClick = {
+                                menuOpen = false
+                                folderDialog = true
+                            })
+                            DropdownMenuItem(text = { Text("Participantes") }, onClick = {
+                                menuOpen = false
+                                attendeesDialog = true
+                            })
+                            DropdownMenuItem(text = { Text("Excluir nota") }, onClick = {
+                                menuOpen = false
+                                deleteDialog = true
+                            })
                         }
                     }
-                },
-            )
+                } else {
+                    IconAction(AppIcons.Trash2, "Excluir nota", { deleteDialog = true })
+                }
+            }
         },
         bottomBar = {
             RecordingBar(
@@ -211,16 +255,17 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
             TextField(
                 value = title,
                 onValueChange = { title = it },
-                placeholder = { Text("Título da reunião", style = MaterialTheme.typography.headlineSmall) },
-                textStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+                placeholder = { Text("Título", style = MaterialTheme.typography.headlineSmall) },
+                textStyle = MaterialTheme.typography.headlineSmall,
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                ),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Space.s),
+                colors =
+                    TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
             )
             if (m != null) {
                 Text(
@@ -228,26 +273,32 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
                         append(formatDateTime(m.startedAt ?: m.createdAt))
                         if (m.attendees.isNotBlank()) append(" · ${m.attendees}")
                     },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = Space.screen),
                 )
             }
-            TabRow(selectedTabIndex = shownTab, modifier = Modifier.padding(top = 8.dp)) {
-                Tab(selected = shownTab == 0, onClick = { tab = 0 }, text = { Text("Notas") })
-                Tab(selected = shownTab == 1, onClick = { tab = 1 }, text = { Text("Transcrição") })
-                if (full) Tab(selected = shownTab == 2, onClick = { tab = 2 }, text = { Text("Chat") })
+            if (!ultra) {
+                Row(
+                    Modifier.padding(horizontal = Space.screen, vertical = Space.s),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                ) {
+                    AppFilterChip(shownTab == 0, "Notas", { tab = 0 })
+                    AppFilterChip(shownTab == 1, "Transcrição", { tab = 1 })
+                    if (full) AppFilterChip(shownTab == 2, "Chat", { tab = 2 })
+                }
             }
             when {
                 m == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 shownTab == 0 -> NotesTab(m, full, myNotes, onNotesChange = { myNotes = it })
                 shownTab == 1 -> TranscriptTab(m, if (isThisRecording) recording.partial else "")
-                else -> ChatPanel(
-                    scope = ChatScope.MEETING,
-                    scopeId = meetingId,
-                    recipes = meetingRecipes,
-                    emptyHint = "Pergunte sobre esta reunião: decisões, quem falou o quê, próximos passos. Ou use um dos atalhos abaixo.",
-                )
+                else ->
+                    ChatPanel(
+                        scope = ChatScope.MEETING,
+                        scopeId = meetingId,
+                        recipes = meetingRecipes,
+                        emptyHint = "Pergunte sobre esta reunião: decisões, quem falou o quê, próximos passos. Ou use um atalho.",
+                    )
             }
         }
     }
@@ -255,113 +306,84 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
     val m = meeting
     if (shareDialog && m != null) {
         val current = m.copy(title = title, myNotes = myNotes)
-        AlertDialog(
-            onDismissRequest = { shareDialog = false },
-            title = { Text("Compartilhar") },
-            text = { Text("Envie as notas para Slack, Notion, e-mail ou qualquer app instalado.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    shareDialog = false
-                    shareText(context, current.title, meetingAsMarkdown(current, includeTranscript = false))
-                }) { Text("Só as notas") }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    shareDialog = false
-                    shareText(context, current.title, meetingAsMarkdown(current, includeTranscript = true))
-                }) { Text("Com transcrição") }
-            },
-        )
+
+        fun share(withTranscript: Boolean) {
+            shareDialog = false
+            shareText(context, current.title, meetingAsMarkdown(current, includeTranscript = withTranscript))
+        }
+        AppDialog("Compartilhar", { shareDialog = false }, "Só as notas", { share(false) }, dismiss = null) {
+            Column {
+                Text("Envie para Slack, Notion, e-mail ou qualquer app instalado.")
+                SecondaryButton("Notas e transcrição", { share(true) }, Modifier.fillMaxWidth().padding(top = Space.l))
+            }
+        }
     }
     if (folderDialog && m != null) {
         val folders by repo.folders.collectAsState(initial = emptyList())
-        AlertDialog(
-            onDismissRequest = { folderDialog = false },
-            title = { Text("Mover para pasta") },
-            text = {
-                Column {
-                    ChoiceRow("Sem pasta", m.folderId == null) {
-                        app.appScope.launch { repo.moveToFolder(meetingId, null) }; folderDialog = false
-                    }
-                    folders.forEach { f ->
-                        ChoiceRow(f.name, m.folderId == f.id) {
-                            app.appScope.launch { repo.moveToFolder(meetingId, f.id) }; folderDialog = false
-                        }
-                    }
-                    if (folders.isEmpty()) Text("Crie pastas na tela inicial, em Pastas › Gerenciar.")
-                }
-            },
-            confirmButton = { TextButton(onClick = { folderDialog = false }) { Text("Fechar") } },
-        )
+
+        fun move(folderId: Long?) {
+            app.appScope.launch { repo.moveToFolder(meetingId, folderId) }
+            folderDialog = false
+        }
+        AppDialog("Mover para pasta", { folderDialog = false }, "Fechar", { folderDialog = false }, dismiss = null) {
+            Column {
+                ChoiceRow("Sem pasta", m.folderId == null, { move(null) }, inset = 0.dp)
+                folders.forEach { f -> ChoiceRow(f.name, m.folderId == f.id, { move(f.id) }, inset = 0.dp) }
+                if (folders.isEmpty()) Text("Crie pastas na tela inicial, em Pastas › Gerenciar.")
+            }
+        }
     }
     if (attendeesDialog && m != null) {
         var value by remember { mutableStateOf(m.attendees) }
-        AlertDialog(
-            onDismissRequest = { attendeesDialog = false },
-            title = { Text("Participantes") },
-            text = {
-                OutlinedTextField(value = value, onValueChange = { value = it }, placeholder = { Text("Ana, Bruno, Carla") })
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    app.appScope.launch { repo.setAttendees(meetingId, value.trim()) }
-                    attendeesDialog = false
-                }) { Text("Salvar") }
-            },
-            dismissButton = { TextButton(onClick = { attendeesDialog = false }) { Text("Cancelar") } },
-        )
+        AppDialog("Participantes", { attendeesDialog = false }, "Salvar", {
+            app.appScope.launch { repo.setAttendees(meetingId, value.trim()) }
+            attendeesDialog = false
+        }) {
+            OutlinedTextField(value = value, onValueChange = { value = it }, placeholder = { Text("Ana, Bruno, Carla") })
+        }
     }
     if (deleteDialog && m != null) {
-        AlertDialog(
-            onDismissRequest = { deleteDialog = false },
-            title = { Text("Excluir esta nota?") },
-            text = { Text("As notas, a transcrição e o chat desta reunião serão apagados.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    deleteDialog = false
-                    if (isThisRecording) RecordingManager.stop(context)
-                    app.appScope.launch {
-                        repo.clearChat(ChatScope.MEETING, meetingId)
-                        repo.deleteMeeting(m)
-                    }
-                    onBack()
-                }) { Text("Excluir") }
-            },
-            dismissButton = { TextButton(onClick = { deleteDialog = false }) { Text("Cancelar") } },
-        )
+        AppDialog("Excluir esta nota?", { deleteDialog = false }, "Excluir", {
+            deleteDialog = false
+            if (isThisRecording) RecordingManager.stop(context)
+            app.appScope.launch {
+                repo.clearChat(ChatScope.MEETING, meetingId)
+                repo.deleteMeeting(m)
+            }
+            onBack()
+        }, danger = true) { Text("As notas, a transcrição e o chat serão apagados, sem como desfazer.") }
     }
 }
 
+/** Barra de baixo: o que está sendo ouvido e o botão de transcrever ou parar. */
 @Composable
 private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: String, onToggle: () -> Unit) {
-    Column {
-        HorizontalDivider()
+    Column(Modifier.background(Familia.tokens.bg)) {
+        ThinDivider()
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).imePadding(),
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = Space.screen, vertical = Space.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 when {
                     recording && partial.isNotBlank() -> partial
                     recording -> "Ouvindo… o áudio não é guardado."
-                    otherRecording -> "Outra reunião está sendo transcrita."
+                    otherRecording -> "Outra nota está sendo transcrita."
                     else -> "Toque para transcrever pelo microfone."
                 },
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Familia.tokens.text2,
                 maxLines = 2,
-                modifier = Modifier.weight(1f).padding(end = 12.dp),
+                modifier = Modifier.weight(1f).padding(end = Space.m),
             )
-            Button(
-                shape = MaterialTheme.shapes.small,
-                onClick = onToggle,
-                modifier = Modifier.heightIn(min = 44.dp),
-                colors = if (recording) ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.error,
-                ) else ButtonDefaults.buttonColors(),
-            ) {
-                Icon(if (recording) Icons.Outlined.Stop else Icons.Outlined.Mic, null, Modifier.size(18.dp))
-                Text(if (recording) " Parar" else " Transcrever")
+            if (recording) {
+                SecondaryButton("Parar", onToggle, icon = AppIcons.Square)
+            } else {
+                PrimaryButton("Transcrever", onToggle, icon = AppIcons.Mic)
             }
         }
     }
@@ -375,7 +397,7 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
     val templates by repo.templates.collectAsState(initial = emptyList())
     val enhancing by repo.enhancing.collectAsState()
     val settings by repo.settings.settings.collectAsState(initial = null)
-    // No Minimalista o caminho é um só: enviar para o app Claude, com o template Geral.
+    // Fora do Avançado o caminho é um só: enviar para o app Claude, com o modelo Geral.
     val hasKey = full && !settings?.apiKey.isNullOrBlank()
     val busy = meeting.id in enhancing
 
@@ -384,18 +406,19 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
     var aiDraft by remember { mutableStateOf("") }
     var templateMenu by remember { mutableStateOf(false) }
     var chosenTemplateId by rememberSaveable(meeting.id) { mutableStateOf(meeting.templateId) }
-    val selectedTemplate = if (full) {
-        templates.firstOrNull { it.id == chosenTemplateId } ?: templates.firstOrNull()
-    } else {
-        templates.firstOrNull { it.builtIn && it.name == "Geral" } ?: templates.firstOrNull()
-    }
+    val selectedTemplate =
+        if (full) {
+            templates.firstOrNull { it.id == chosenTemplateId } ?: templates.firstOrNull()
+        } else {
+            templates.firstOrNull { it.builtIn && it.name == "Geral" } ?: templates.firstOrNull()
+        }
 
     fun generate(templateId: Long) {
         app.appScope.launch {
             try {
                 repo.enhance(meeting.id, templateId)
             } catch (e: Exception) {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                withContext(Dispatchers.Main) {
                     Toast.makeText(context, e.message ?: "Não foi possível gerar as notas.", Toast.LENGTH_LONG).show()
                 }
             }
@@ -406,14 +429,19 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
         val template = selectedTemplate ?: return
         app.appScope.launch {
             val prompt = repo.enhancePromptForSharing(meeting.id, template.id) ?: return@launch
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { sendToClaudeApp(context, prompt) }
+            withContext(Dispatchers.Main) { sendToClaudeApp(context, prompt) }
         }
     }
 
     fun pasteFromClaude() {
         val text = readClipboard(context)
         if (text == null) {
-            Toast.makeText(context, "A área de transferência está vazia. Copie a resposta no app Claude primeiro.", Toast.LENGTH_LONG).show()
+            Toast
+                .makeText(
+                    context,
+                    "A área de transferência está vazia. Copie a resposta no app Claude primeiro.",
+                    Toast.LENGTH_LONG,
+                ).show()
             return
         }
         app.appScope.launch { repo.setEnhancedNotes(meeting.id, text) }
@@ -424,110 +452,117 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
     val hasAi = meeting.enhancedNotes.isNotBlank()
     val hasMaterial = myNotes.isNotBlank() || meeting.transcript.isNotBlank()
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (hasAi) {
-                com.snowflakes.notes.ui.components.AppFilterChip(selected = showAi, label = "Notas da IA", onClick = { showAi = true; editingAi = false })
-                com.snowflakes.notes.ui.components.AppFilterChip(selected = !showAi, label = "Minhas notas", onClick = { showAi = false })
-            }
-            Box(Modifier.weight(1f))
-            if (full) Box {
-                OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { templateMenu = true }) { Text(selectedTemplate?.name ?: "Template") }
-                DropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
-                    templates.forEach { t ->
-                        DropdownMenuItem(
-                            text = { Text(t.name) },
-                            trailingIcon = {
-                                if (t.id == selectedTemplate?.id) Icon(Icons.Outlined.Check, "Selecionado", tint = MaterialTheme.colorScheme.primary)
-                            },
-                            onClick = {
-                                templateMenu = false
-                                chosenTemplateId = t.id
-                            },
-                        )
+        if (hasAi || full) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = Space.screen, end = Space.m),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
+                if (hasAi) {
+                    AppFilterChip(showAi, "Da IA", {
+                        showAi = true
+                        editingAi = false
+                    })
+                    AppFilterChip(!showAi, "Minhas", { showAi = false })
+                }
+                Box(Modifier.weight(1f))
+                if (full) {
+                    Box {
+                        QuietButton(selectedTemplate?.name ?: "Modelo", { templateMenu = true }, icon = AppIcons.ChevronDown)
+                        DropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
+                            templates.forEach { t ->
+                                DropdownMenuItem(
+                                    text = { Text(t.name) },
+                                    trailingIcon = {
+                                        if (t.id ==
+                                            selectedTemplate?.id
+                                        ) {
+                                            LineIcon(AppIcons.Check, "Selecionado", tint = Familia.tokens.accent)
+                                        }
+                                    },
+                                    onClick = {
+                                        templateMenu = false
+                                        chosenTemplateId = t.id
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
-        HorizontalDivider()
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                busy -> Column(
-                    Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    CircularProgressIndicator()
-                    Text("Juntando suas notas com a transcrição…", Modifier.padding(top = 12.dp))
-                }
-                hasAi && showAi && editingAi -> TextField(
-                    value = aiDraft,
-                    onValueChange = { aiDraft = it },
-                    modifier = Modifier.fillMaxSize(),
-                    colors = transparentFieldColors(),
-                )
-                hasAi && showAi -> MarkdownText(
-                    meeting.enhancedNotes,
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                )
-                else -> TextField(
-                    value = myNotes,
-                    onValueChange = onNotesChange,
-                    modifier = Modifier.fillMaxSize(),
-                    placeholder = {
-                        Text(
-                            if (hasKey) "Escreva notas soltas durante a reunião. Depois, a IA junta tudo com a transcrição."
-                            else "Escreva notas soltas durante a reunião. Depois, toque em Enviar para o Claude: " +
-                                "o app Claude recebe suas notas, a transcrição e o template. Copie a resposta e " +
-                                "toque em Colar resposta para salvar aqui."
-                        )
-                    },
-                    colors = transparentFieldColors(),
-                )
+                busy ->
+                    Column(
+                        Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        CircularProgressIndicator()
+                        Text("Juntando suas notas com a transcrição…", Modifier.padding(top = 12.dp))
+                    }
+                hasAi && showAi && editingAi ->
+                    TextField(
+                        value = aiDraft,
+                        onValueChange = { aiDraft = it },
+                        modifier = Modifier.fillMaxSize(),
+                        colors = transparentFieldColors(),
+                    )
+                hasAi && showAi ->
+                    MarkdownText(
+                        meeting.enhancedNotes,
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.screen, vertical = Space.l),
+                    )
+                else ->
+                    TextField(
+                        value = myNotes,
+                        onValueChange = onNotesChange,
+                        modifier = Modifier.fillMaxSize(),
+                        placeholder = {
+                            Text(
+                                if (hasKey) {
+                                    "Escreva notas soltas durante a reunião. Depois, a IA junta tudo com a transcrição."
+                                } else {
+                                    "Escreva notas soltas durante a reunião. Depois, toque em Enviar para o Claude: " +
+                                        "o app Claude recebe suas notas, a transcrição e o modelo de nota. Copie a resposta e " +
+                                        "toque em Colar resposta para salvar aqui."
+                                },
+                            )
+                        },
+                        colors = transparentFieldColors(),
+                    )
             }
         }
 
         if (!busy) {
+            val canSend = selectedTemplate != null && hasMaterial
             FlowRow(
-                Modifier.fillMaxWidth().padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.s),
+                horizontalArrangement = Arrangement.spacedBy(Space.s, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(Space.s),
             ) {
                 if (hasAi && showAi && editingAi) {
-                    TextButton(onClick = { editingAi = false }) { Text("Cancelar") }
-                    Button(shape = MaterialTheme.shapes.small, onClick = {
+                    QuietButton("Cancelar", { editingAi = false })
+                    SecondaryButton("Salvar", {
                         app.appScope.launch { repo.setEnhancedNotes(meeting.id, aiDraft) }
                         editingAi = false
-                    }) { Text("Salvar") }
+                    })
                 } else {
                     if (hasAi && showAi) {
-                        TextButton(onClick = { aiDraft = meeting.enhancedNotes; editingAi = true }) { Text("Editar") }
+                        QuietButton("Editar", {
+                            aiDraft = meeting.enhancedNotes
+                            editingAi = true
+                        })
                     }
-                    TextButton(onClick = { pasteFromClaude() }) {
-                        Icon(Icons.Outlined.ContentPaste, null, Modifier.size(18.dp))
-                        Text(" Colar resposta")
-                    }
+                    QuietButton("Colar resposta", { pasteFromClaude() }, icon = AppIcons.ClipboardPaste)
+                    SecondaryButton("Enviar para o Claude", { sendToClaude() }, icon = AppIcons.Send, enabled = canSend)
                     if (hasKey) {
-                        OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
-                            Text("Enviar para o Claude")
-                        }
-                        FilledTonalButton(
-                            shape = MaterialTheme.shapes.small,
-                            onClick = { selectedTemplate?.let { generate(it.id); showAi = true } },
-                            enabled = selectedTemplate != null && hasMaterial,
-                        ) {
-                            Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp))
-                            Text(if (hasAi) " Gerar de novo" else " Gerar notas")
-                        }
-                    } else {
-                        FilledTonalButton(shape = MaterialTheme.shapes.small, onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
-                            Icon(Icons.AutoMirrored.Outlined.Send, null, Modifier.size(18.dp))
-                            Text(" Enviar para o Claude")
-                        }
+                        SecondaryButton(if (hasAi) "Gerar de novo" else "Gerar notas", {
+                            selectedTemplate?.let { generate(it.id) }
+                            showAi = true
+                        }, icon = AppIcons.Sparkles, enabled = canSend)
                     }
                 }
             }
@@ -536,30 +571,31 @@ private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesCh
 }
 
 @Composable
-private fun transparentFieldColors() = TextFieldDefaults.colors(
-    focusedContainerColor = Color.Transparent,
-    unfocusedContainerColor = Color.Transparent,
-    focusedIndicatorColor = Color.Transparent,
-    unfocusedIndicatorColor = Color.Transparent,
-)
+private fun transparentFieldColors() =
+    TextFieldDefaults.colors(
+        focusedContainerColor = Color.Transparent,
+        unfocusedContainerColor = Color.Transparent,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+    )
 
 @Composable
 private fun TranscriptTab(meeting: Meeting, partial: String) {
     val scroll = rememberScrollState()
     LaunchedEffect(meeting.transcript.length, partial) { scroll.animateScrollTo(scroll.maxValue) }
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = Space.screen, vertical = Space.l)) {
         if (meeting.transcript.isBlank() && partial.isBlank()) {
             Text(
                 "Nenhuma transcrição ainda. Toque em Transcrever e deixe o celular perto de quem fala " +
                     "(em chamadas, use o viva-voz). A transcrição usa o reconhecimento de voz do Android " +
                     "e o áudio nunca é guardado.",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            SelectionContainer { Text(meeting.transcript, style = MaterialTheme.typography.bodyMedium) }
+            SelectionContainer { Text(meeting.transcript, style = MaterialTheme.typography.bodyLarge) }
             if (partial.isNotBlank()) {
-                Text(partial, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                Text(partial, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
             }
         }
     }

@@ -15,6 +15,7 @@ local.properties
 # Chaves e pacotes: nunca versionar
 *.jks
 *.keystore
+!familia/chave-de-teste/teste.jks
 segredo.txt
 *.apk
 *.aab
