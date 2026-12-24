@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import br.luan.familia.FamiliaTheme
+import br.luan.familia.RepoCopyPage
 import br.luan.familia.ThemeMode
 import br.luan.familia.isDark
 import com.snowflakes.notes.calendar.MeetingReminder
@@ -99,8 +100,24 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable("templates") { TemplatesScreen(onBack = { nav.popBackStack() }) }
+                    composable("copy") {
+                        RepoCopyPage(
+                            copy = app.noteCopy.copy,
+                            name = "tawk-data",
+                            what =
+                                "As notas e transcrições vão para um repositório privado seu. " +
+                                    "Se forem de trabalho, confira antes se a empresa permite.",
+                            onBack = { nav.popBackStack() },
+                            copyNow = { app.noteCopy.run() },
+                            restore = app.noteCopy::restore,
+                        )
+                    }
                     composable("settings") {
-                        SettingsScreen(onBack = { nav.popBackStack() }, openTemplates = { nav.navigate("templates") })
+                        SettingsScreen(
+                            onBack = { nav.popBackStack() },
+                            openTemplates = { nav.navigate("templates") },
+                            openCopy = { nav.navigate("copy") },
+                        )
                     }
                 }
             }

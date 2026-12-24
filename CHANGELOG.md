@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.12.1] - 2026-12-24
+
+### Alterado
+- Nome sugerido para o repositório de dados: `tawk-data`.
+
+## [0.12.0] - 2026-12-24
+
+### Adicionado
+- **Cópia no GitHub**, desligada por padrão: cada nota vira um arquivo em um repositório privado seu, atualizado a cada mudança.
+- Restaurar as notas do repositório em um celular novo.
+
 ## [0.11.0] - 2026-12-24
 
 ### Alterado

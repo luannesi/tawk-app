@@ -4,8 +4,11 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import br.luan.familia.RepoCopy
 import com.snowflakes.notes.ai.ClaudeService
 import com.snowflakes.notes.calendar.CalendarRepository
+import com.snowflakes.notes.copy.NoteCopy
+import com.snowflakes.notes.copy.NoteCopyJob
 import com.snowflakes.notes.data.AppDatabase
 import com.snowflakes.notes.data.Repository
 import com.snowflakes.notes.data.SettingsStore
@@ -15,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -28,6 +32,9 @@ class SnowflakesApp : Application() {
     lateinit var calendar: CalendarRepository
         private set
 
+    lateinit var noteCopy: NoteCopy
+        private set
+
     /** Nota que um toque no widget ou no aviso de reunião pediu para gravar, até a tela abrir. */
     val pendingRecord = MutableStateFlow<Long?>(null)
 
@@ -36,6 +43,16 @@ class SnowflakesApp : Application() {
         val settings = SettingsStore(this)
         repository = Repository(AppDatabase.build(this), settings, ClaudeService(settings))
         calendar = CalendarRepository(this)
+        noteCopy = NoteCopy(repository, RepoCopy(this, NoteCopyJob::class.java))
+        // Cada mudança nas notas agenda uma cópia, se ela estiver ligada.
+        appScope.launch {
+            combine(
+                repository.meetings,
+                repository.folders,
+                RecordingManager.state.map { it.isRecording }.distinctUntilChanged(),
+            ) { _, _, _ -> }
+                .collect { noteCopy.copy.schedule() }
+        }
         appScope.launch { settings.keepInitialMode() }
         appScope.launch { repository.seedTemplatesIfEmpty() }
         // Também na abertura: se o sistema encerrou o app no meio de uma gravação, o widget volta ao normal.

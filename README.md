@@ -67,3 +67,7 @@ Para testar no celular sem compilar, baixe o APK em *Releases* › **Versão de 
 - [situacao-projeto.md](situacao-projeto.md): situação e pendências
 - [CHANGELOG.md](CHANGELOG.md): o que mudou em cada versão
 - [docs/assinatura-apk.md](docs/assinatura-apk.md): chave de assinatura e publicação
+
+## Autoria
+
+Luan Nesi, com o Claude (Anthropic) como coautor.
