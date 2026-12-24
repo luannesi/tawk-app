@@ -10,8 +10,9 @@ import com.snowflakes.notes.data.AppDatabase
 import com.snowflakes.notes.data.Repository
 import com.snowflakes.notes.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 class SnowflakesApp : Application() {
@@ -23,6 +24,9 @@ class SnowflakesApp : Application() {
     lateinit var calendar: CalendarRepository
         private set
 
+    /** Nota que um toque no widget ou no aviso de reunião pediu para gravar, até a tela abrir. */
+    val pendingRecord = MutableStateFlow<Long?>(null)
+
     override fun onCreate() {
         super.onCreate()
         val settings = SettingsStore(this)
@@ -31,14 +35,20 @@ class SnowflakesApp : Application() {
         appScope.launch { settings.keepInitialMode() }
         appScope.launch { repository.seedTemplatesIfEmpty() }
 
-        val channel = NotificationChannel(
-            RECORDING_CHANNEL, "Transcrição em andamento", NotificationManager.IMPORTANCE_LOW
-        )
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        val channel =
+            NotificationChannel(
+                RECORDING_CHANNEL,
+                "Transcrição em andamento",
+                NotificationManager.IMPORTANCE_LOW,
+            )
+        val meetings =
+            NotificationChannel(MEETING_CHANNEL, "Perguntar se quer gravar", NotificationManager.IMPORTANCE_HIGH)
+        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(channel, meetings))
     }
 
     companion object {
         const val RECORDING_CHANNEL = "recording"
+        const val MEETING_CHANNEL = "meetings"
     }
 }
 

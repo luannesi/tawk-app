@@ -6,24 +6,28 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import br.luan.familia.FamiliaTheme
+import br.luan.familia.ThemeMode
+import br.luan.familia.isDark
+import com.snowflakes.notes.calendar.MeetingReminder
 import com.snowflakes.notes.ui.screens.AskScreen
 import com.snowflakes.notes.ui.screens.FolderScreen
 import com.snowflakes.notes.ui.screens.FoldersScreen
 import com.snowflakes.notes.ui.screens.HomeScreen
 import com.snowflakes.notes.ui.screens.MeetingScreen
-import com.snowflakes.notes.ui.screens.SearchScreen
 import com.snowflakes.notes.ui.screens.SettingsScreen
 import com.snowflakes.notes.ui.screens.TemplatesScreen
-import com.snowflakes.notes.ui.theme.SnowflakesTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-
     /** Reunião a abrir quando a pessoa toca na notificação de transcrição. */
     private val pendingMeeting = mutableStateOf<Long?>(null)
 
@@ -32,8 +36,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         readIntent(intent)
         setContent {
-            SnowflakesTheme {
+            val settings by app.repository.settings.settings
+                .collectAsStateWithLifecycle(initialValue = null)
+            FamiliaTheme(dark = (settings?.theme ?: ThemeMode.SYSTEM).isDark()) {
                 val nav = rememberNavController()
+                val record by app.pendingRecord.collectAsStateWithLifecycle()
+                LaunchedEffect(record) {
+                    record?.let {
+                        app.pendingRecord.value = null
+                        nav.navigate("meeting/$it?record=true")
+                    }
+                }
                 val open = pendingMeeting.value
                 LaunchedEffect(open) {
                     if (open != null) {
@@ -45,24 +58,28 @@ class MainActivity : ComponentActivity() {
                     composable("home") {
                         HomeScreen(
                             openMeeting = { nav.navigate("meeting/$it") },
-                            openSearch = { nav.navigate("search") },
+                            record = { nav.navigate("meeting/$it?record=true") },
                             openAsk = { nav.navigate("ask") },
                             openFolders = { nav.navigate("folders") },
-                            openFolder = { nav.navigate("folder/$it") },
                             openSettings = { nav.navigate("settings") },
                         )
                     }
                     composable(
-                        "meeting/{id}",
-                        arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                        "meeting/{id}?record={record}",
+                        arguments =
+                            listOf(
+                                navArgument("id") { type = NavType.LongType },
+                                navArgument("record") {
+                                    type = NavType.BoolType
+                                    defaultValue = false
+                                },
+                            ),
                     ) { entry ->
                         MeetingScreen(
                             meetingId = entry.arguments?.getLong("id") ?: 0L,
+                            startRecording = entry.arguments?.getBoolean("record") ?: false,
                             onBack = { nav.popBackStack() },
                         )
-                    }
-                    composable("search") {
-                        SearchScreen(onBack = { nav.popBackStack() }, openMeeting = { nav.navigate("meeting/$it") })
                     }
                     composable("ask") { AskScreen(onBack = { nav.popBackStack() }) }
                     composable("folders") {
@@ -85,6 +102,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // A permissão ou o calendário podem ter mudado enquanto o app estava fechado.
+        app.appScope.launch { MeetingReminder.reschedule(applicationContext) }
     }
 
     override fun onNewIntent(intent: Intent) {

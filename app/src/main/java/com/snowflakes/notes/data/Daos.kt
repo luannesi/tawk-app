@@ -36,12 +36,12 @@ interface MeetingDao {
            OR enhancedNotes LIKE '%' || :q || '%'
            OR attendees LIKE '%' || :q || '%'
         ORDER BY createdAt DESC
-        """
+        """,
     )
     fun search(q: String): Flow<List<Meeting>>
 
-    @Query("SELECT * FROM meetings WHERE calendarEventId = :eventId LIMIT 1")
-    suspend fun byCalendarEvent(eventId: Long): Meeting?
+    @Query("SELECT * FROM meetings WHERE calendarEventId = :eventId AND COALESCE(startedAt, createdAt) BETWEEN :from AND :to LIMIT 1")
+    suspend fun byCalendarEvent(eventId: Long, from: Long, to: Long): Meeting?
 
     @Insert
     suspend fun insert(meeting: Meeting): Long

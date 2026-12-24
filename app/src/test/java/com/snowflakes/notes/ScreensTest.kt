@@ -2,14 +2,24 @@ package com.snowflakes.notes
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
+import br.luan.familia.AppMode
+import br.luan.familia.ThemeMode
 import com.snowflakes.notes.data.Meeting
+import com.snowflakes.notes.recording.RecordingManager
+import com.snowflakes.notes.recording.RecordingState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -20,7 +30,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Abre o app de verdade nos dois modos e salva imagens das telas para revisão. */
+/** Abre o app de verdade nos três modos e salva imagens das telas para revisão. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w393dp-h851dp-xhdpi")
@@ -40,36 +50,70 @@ class ScreensTest {
 
     private fun waitText(text: String) = waitFor(text) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun addMeeting() = runBlocking {
-        app.repository.createMeeting(Meeting(title = "Planejamento", myNotes = "Revisar o prazo", transcript = "o prazo é sexta"))
-    }
+    private fun addMeeting() =
+        runBlocking {
+            app.repository.createMeeting(Meeting(title = "Planejamento", myNotes = "Revisar o prazo", transcript = TRANSCRIPT))
+        }
 
     // Um teste só: o banco e as configurações ficam em memória entre os testes.
-    @Test fun bothModes() {
-        waitText("Suas notas")
+    @Test fun allModes() {
+        waitText("Nenhuma nota ainda")
         addMeeting()
+        waitText("Hoje")
         waitText("Planejamento")
-        assertEquals(0, count("Pastas"))
-        shot("minimalista")
+        assertEquals(0, count("Criar pasta"))
+        shot("2_minimal")
 
         compose.onNodeWithText("Planejamento").performClick()
         waitText("Transcrição")
         assertEquals(0, count("Chat"))
-        shot("minimalista_nota")
-        compose.onNodeWithContentDescription("Voltar").performClick()
-        waitText("Suas notas")
+        shot("6_nota_minimal")
 
-        compose.onNodeWithContentDescription("Configurações").performClick()
-        waitText("Modo de uso")
-        assertEquals(0, count("IA"))
-        shot("minimalista_configuracoes")
-        compose.onNodeWithText("Completo").performClick()
-        waitText("IA")
-        shot("completo_configuracoes")
+        // Durante a gravação aparece o botão de marcar, e a transcrição destaca o momento.
+        RecordingManager.set(RecordingState(meetingId = 1, partial = "e a revisão fica com"))
+        waitFor("marcar") { described("Marcar momento importante (1 até agora)") == 1 }
+        compose.onNodeWithText("Transcrição").performClick()
+        waitText("e a revisão fica com")
+        shot("7_gravando_com_momento")
+        RecordingManager.set(RecordingState())
+        waitText("Transcrever")
         compose.onNodeWithContentDescription("Voltar").performClick()
-        waitText("Pastas")
-        shot("completo")
+        waitText("Hoje")
+
+        // A busca é na própria tela, dentro das notas também.
+        compose.onNode(hasSetTextAction()).performTextInput("sexta")
+        waitFor("trecho achado") { compose.onAllNodesWithText("o prazo é sexta", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Limpar a busca").performClick()
+        waitText("Hoje")
+
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        waitText("Modo de uso")
+        assertEquals(0, count("Notas com IA"))
+        shot("4_ajustes")
+        compose.onNodeWithText(AppMode.ULTRA.label).performClick()
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitText("Última nota")
+        assertEquals("sem busca no Zen", 0, count("Buscar"))
+        shot("1_zen")
+
+        runBlocking {
+            app.repository.settings.setMode(AppMode.FULL)
+            app.repository.settings.setTheme(ThemeMode.DARK)
+        }
+        waitText("Criar pasta")
+        shot("3_pro_escuro")
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        waitText("Notas com IA")
+        shot("5_ajustes_pro_escuro")
     }
+
+    private companion object {
+        const val TRANSCRIPT =
+            "[10:00:00] bom dia a todos\n[10:04:35] o orçamento foi aprovado\n[10:05:00] Momento importante\n" +
+                "[10:05:08] o prazo é sexta\n[10:05:20] outro assunto\n"
+    }
+
+    private fun described(text: String) = compose.onAllNodesWithContentDescription(text).fetchSemanticsNodes().size
 
     private fun shot(name: String) {
         compose.waitForIdle()

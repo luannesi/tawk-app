@@ -30,54 +30,59 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
                 val indent = (line.length - trimmed.length) / 2
                 when {
                     trimmed.isEmpty() -> Spacer(Modifier.height(4.dp))
-                    trimmed.startsWith("### ") -> Text(
-                        inline(trimmed.removePrefix("### ")),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                    trimmed.startsWith("## ") -> Text(
-                        inline(trimmed.removePrefix("## ")),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 10.dp),
-                    )
-                    trimmed.startsWith("# ") -> Text(
-                        inline(trimmed.removePrefix("# ")),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(top = 10.dp),
-                    )
+                    trimmed.startsWith("### ") ->
+                        Text(
+                            inline(trimmed.removePrefix("### ")),
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    trimmed.startsWith("## ") ->
+                        Text(
+                            inline(trimmed.removePrefix("## ")),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(top = 10.dp),
+                        )
+                    trimmed.startsWith("# ") ->
+                        Text(
+                            inline(trimmed.removePrefix("# ")),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.padding(top = 10.dp),
+                        )
                     trimmed.startsWith("- ") || trimmed.startsWith("* ") ||
                         trimmed.startsWith("- [ ] ") || trimmed.startsWith("- [x] ") -> {
                         val content = trimmed.drop(2)
-                        val (bullet, text) = when {
-                            content.startsWith("[ ] ") -> "☐" to content.drop(4)
-                            content.startsWith("[x] ") -> "☑" to content.drop(4)
-                            else -> "•" to content
-                        }
+                        val (bullet, text) =
+                            when {
+                                content.startsWith("[ ] ") -> "☐" to content.drop(4)
+                                content.startsWith("[x] ") -> "☑" to content.drop(4)
+                                else -> "•" to content
+                            }
                         Row(Modifier.padding(start = (indent * 16).dp)) {
-                            Text(bullet, style = MaterialTheme.typography.bodyMedium)
+                            Text(bullet, style = MaterialTheme.typography.bodyLarge)
                             Spacer(Modifier.width(8.dp))
-                            Text(inline(text), style = MaterialTheme.typography.bodyMedium)
+                            Text(inline(text), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
-                    else -> Text(inline(trimmed), style = MaterialTheme.typography.bodyMedium)
+                    else -> Text(inline(trimmed), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
     }
 }
 
-private fun inline(text: String): AnnotatedString = buildAnnotatedString {
-    var i = 0
-    while (i < text.length) {
-        if (text.startsWith("**", i)) {
-            val end = text.indexOf("**", i + 2)
-            if (end > i + 2) {
-                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(text.substring(i + 2, end)) }
-                i = end + 2
-                continue
+private fun inline(text: String): AnnotatedString =
+    buildAnnotatedString {
+        var i = 0
+        while (i < text.length) {
+            if (text.startsWith("**", i)) {
+                val end = text.indexOf("**", i + 2)
+                if (end > i + 2) {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(text.substring(i + 2, end)) }
+                    i = end + 2
+                    continue
+                }
             }
+            append(text[i])
+            i++
         }
-        append(text[i])
-        i++
     }
-}

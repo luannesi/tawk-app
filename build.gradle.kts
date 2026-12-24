@@ -1,6 +1,20 @@
+import org.jlleitschuh.gradle.ktlint.KtlintExtension
+
 plugins {
-    id("com.android.application") version "8.13.0" apply false
-    id("org.jetbrains.kotlin.android") version "2.2.21" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.2.21" apply false
-    id("com.google.devtools.ksp") version "2.2.21-2.0.4" apply false
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.ktlint) apply false
+}
+
+subprojects {
+    apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    configure<KtlintExtension> {
+        version.set(
+            rootProject.libs.versions.ktlint
+                .asProvider()
+                .get(),
+        )
+    }
 }

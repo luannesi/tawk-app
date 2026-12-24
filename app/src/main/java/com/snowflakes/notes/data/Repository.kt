@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+
+private const val HALF_DAY = 12 * 60 * 60 * 1000L
 
 /** Ponto único de acesso aos dados e à IA para as telas. */
 class Repository(
@@ -32,34 +35,51 @@ class Repository(
 
     // Reuniões
     fun meeting(id: Long): Flow<Meeting?> = db.meetings().observe(id)
+
     fun meetingsInFolder(folderId: Long): Flow<List<Meeting>> = db.meetings().observeByFolder(folderId)
+
     fun search(query: String): Flow<List<Meeting>> = db.meetings().search(query.trim())
+
     suspend fun getMeeting(id: Long) = db.meetings().get(id)
+
     suspend fun createMeeting(meeting: Meeting = Meeting()): Long = db.meetings().insert(meeting)
+
     suspend fun setTitle(id: Long, title: String) = db.meetings().setTitle(id, title)
+
     suspend fun setMyNotes(id: Long, notes: String) = db.meetings().setMyNotes(id, notes)
+
     suspend fun setEnhancedNotes(id: Long, notes: String) =
         db.meetings().setEnhanced(id, notes, getMeeting(id)?.templateId)
+
     suspend fun setAttendees(id: Long, attendees: String) = db.meetings().setAttendees(id, attendees)
+
     suspend fun setTranscript(id: Long, transcript: String) = db.meetings().setTranscript(id, transcript)
+
     suspend fun moveToFolder(id: Long, folderId: Long?) = db.meetings().setFolder(id, folderId)
+
     suspend fun markStarted(id: Long) = db.meetings().markStarted(id, System.currentTimeMillis())
+
     suspend fun markEnded(id: Long) = db.meetings().markEnded(id, System.currentTimeMillis())
+
     suspend fun deleteMeeting(meeting: Meeting) = db.meetings().delete(meeting)
+
     suspend fun appendTranscript(id: Long, segment: String) = db.meetings().appendTranscript(id, segment)
 
-    /** Abre a nota ligada a um evento do calendário, criando se ainda não existir. */
+    /** A nota desta reunião. Uma reunião que se repete tem o mesmo número no calendário, mas uma nota para cada dia. */
     suspend fun meetingForEvent(eventId: Long, title: String, attendees: String, start: Long): Long {
-        db.meetings().byCalendarEvent(eventId)?.let { return it.id }
+        db.meetings().byCalendarEvent(eventId, start - HALF_DAY, start + HALF_DAY)?.let { return it.id }
         return db.meetings().insert(
-            Meeting(title = title, attendees = attendees, calendarEventId = eventId, startedAt = start)
+            Meeting(title = title, attendees = attendees, calendarEventId = eventId, startedAt = start),
         )
     }
 
     // Pastas
     fun folder(id: Long): Flow<Folder?> = db.folders().observe(id)
+
     suspend fun createFolder(name: String): Long = db.folders().insert(Folder(name = name.trim()))
+
     suspend fun renameFolder(folder: Folder, name: String) = db.folders().update(folder.copy(name = name.trim()))
+
     suspend fun deleteFolder(folder: Folder) {
         db.meetings().clearFolder(folder.id)
         db.chat().clear(ChatScope.FOLDER, folder.id)
@@ -70,6 +90,7 @@ class Repository(
     suspend fun saveTemplate(template: NoteTemplate) {
         if (template.id == 0L) db.templates().insert(template) else db.templates().update(template)
     }
+
     suspend fun deleteTemplate(template: NoteTemplate) = db.templates().delete(template)
 
     // IA: notas organizadas
@@ -87,6 +108,7 @@ class Repository(
 
     // IA: chat
     fun chat(scope: ChatScope, scopeId: Long): Flow<List<ChatMessage>> = db.chat().observe(scope, scopeId)
+
     suspend fun clearChat(scope: ChatScope, scopeId: Long) = db.chat().clear(scope, scopeId)
 
     suspend fun ask(scope: ChatScope, scopeId: Long, question: String) {
@@ -96,11 +118,12 @@ class Repository(
         _thinking.update { it + key }
         try {
             val (meetings, description) = chatContext(scope, scopeId)
-            val answer = try {
-                claude.ask(meetings, history, question, description)
-            } catch (e: Exception) {
-                "Não consegui responder agora. ${e.message ?: ""}".trim()
-            }
+            val answer =
+                try {
+                    claude.ask(meetings, history, question, description)
+                } catch (e: Exception) {
+                    "Não consegui responder agora. ${e.message ?: ""}".trim()
+                }
             db.chat().insert(ChatMessage(scope = scope, scopeId = scopeId, role = "assistant", text = answer))
         } finally {
             _thinking.update { it - key }
@@ -108,16 +131,17 @@ class Repository(
     }
 
     /** Reuniões que entram no contexto do chat e a descrição desse escopo. */
-    suspend fun chatContext(scope: ChatScope, scopeId: Long): Pair<List<Meeting>, String> = when (scope) {
-        ChatScope.MEETING -> listOfNotNull(db.meetings().get(scopeId)) to "uma reunião específica"
-        ChatScope.FOLDER -> db.meetings().byFolder(scopeId) to "todas as reuniões de uma pasta"
-        ChatScope.ALL -> {
-            // Transcrições completas das mais recentes; nas mais antigas, só as notas.
-            val all = db.meetings().recent(ALL_SCOPE_LIMIT)
-            all.mapIndexed { i, m -> if (i < FULL_TRANSCRIPTS) m else m.copy(transcript = "") } to
-                "as ${all.size} reuniões mais recentes; transcrição completa só nas $FULL_TRANSCRIPTS últimas"
+    suspend fun chatContext(scope: ChatScope, scopeId: Long): Pair<List<Meeting>, String> =
+        when (scope) {
+            ChatScope.MEETING -> listOfNotNull(db.meetings().get(scopeId)) to "uma reunião específica"
+            ChatScope.FOLDER -> db.meetings().byFolder(scopeId) to "todas as reuniões de uma pasta"
+            ChatScope.ALL -> {
+                // Transcrições completas das mais recentes; nas mais antigas, só as notas.
+                val all = db.meetings().recent(ALL_SCOPE_LIMIT)
+                all.mapIndexed { i, m -> if (i < FULL_TRANSCRIPTS) m else m.copy(transcript = "") } to
+                    "as ${all.size} reuniões mais recentes; transcrição completa só nas $FULL_TRANSCRIPTS últimas"
+            }
         }
-    }
 
     /** Texto pronto para enviar ao app Claude: instruções do template + notas + transcrição. */
     suspend fun enhancePromptForSharing(meetingId: Long, templateId: Long): String? {

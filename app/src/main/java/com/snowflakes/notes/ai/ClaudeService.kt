@@ -2,10 +2,10 @@ package com.snowflakes.notes.ai
 
 import com.anthropic.client.AnthropicClient
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
-import com.anthropic.errors.AnthropicServiceException
-import com.anthropic.errors.UnauthorizedException
-import com.anthropic.errors.RateLimitException
 import com.anthropic.errors.AnthropicIoException
+import com.anthropic.errors.AnthropicServiceException
+import com.anthropic.errors.RateLimitException
+import com.anthropic.errors.UnauthorizedException
 import com.anthropic.models.beta.AnthropicBeta
 import com.anthropic.models.beta.messages.BetaOutputConfig
 import com.anthropic.models.beta.messages.BetaStopReason
@@ -15,22 +15,22 @@ import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.data.NoteTemplate
 import com.snowflakes.notes.data.SettingsStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class AiException(message: String) : Exception(message)
 
 /**
  * Chama a API do Claude com o SDK oficial (anthropic-java).
- * A chave da API é informada pela pessoa nas Configurações e fica só no aparelho.
+ * A chave da API é informada pela pessoa nas Ajustes e fica só no aparelho.
  */
 class ClaudeService(private val settingsStore: SettingsStore) {
-
     private var cachedKey: String? = null
     private var cachedClient: AnthropicClient? = null
 
     private suspend fun client(): AnthropicClient {
         val key = settingsStore.current().apiKey
-        if (key.isBlank()) throw AiException("Adicione sua chave da API da Anthropic em Configurações.")
+        if (key.isBlank()) throw AiException("Adicione sua chave da API da Anthropic em Ajustes.")
         val existing = cachedClient
         if (existing != null && cachedKey == key) return existing
         return AnthropicOkHttpClient.builder().apiKey(key).build().also {
@@ -43,37 +43,43 @@ class ClaudeService(private val settingsStore: SettingsStore) {
         system: String,
         history: List<Pair<String, String>>,
         effort: BetaOutputConfig.Effort,
-    ): String = withContext(Dispatchers.IO) {
-        val builder = MessageCreateParams.builder()
-            .model(MODEL)
-            .maxTokens(16000L)
-            .system(system)
-            .outputConfig(BetaOutputConfig.builder().effort(effort).build())
-            // Se um filtro de segurança recusar o pedido, o servidor tenta outro modelo automaticamente.
-            .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)
-            .fallbacksDefault()
-        history.forEach { (role, text) ->
-            if (role == "assistant") builder.addAssistantMessage(text) else builder.addUserMessage(text)
+    ): String =
+        withContext(Dispatchers.IO) {
+            val builder =
+                MessageCreateParams
+                    .builder()
+                    .model(MODEL)
+                    .maxTokens(16000L)
+                    .system(system)
+                    .outputConfig(BetaOutputConfig.builder().effort(effort).build())
+                    // Se um filtro de segurança recusar o pedido, o servidor tenta outro modelo automaticamente.
+                    .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)
+                    .fallbacksDefault()
+            history.forEach { (role, text) ->
+                if (role == "assistant") builder.addAssistantMessage(text) else builder.addUserMessage(text)
+            }
+            val response =
+                try {
+                    client().beta().messages().create(builder.build())
+                } catch (e: UnauthorizedException) {
+                    throw AiException("A chave da API foi recusada. Confira em Ajustes.")
+                } catch (e: RateLimitException) {
+                    throw AiException("Limite de uso da API atingido. Tente de novo em instantes.")
+                } catch (e: AnthropicServiceException) {
+                    throw AiException("Erro da API (${e.statusCode()}): ${e.message}")
+                } catch (e: AnthropicIoException) {
+                    throw AiException("Sem conexão com a API. Verifique a internet.")
+                }
+            if (response.stopReason().orElse(null) == BetaStopReason.REFUSAL) {
+                throw AiException("O modelo recusou este pedido.")
+            }
+            response
+                .content()
+                .mapNotNull { block -> block.text().orElse(null)?.text() }
+                .joinToString("\n")
+                .trim()
+                .ifEmpty { throw AiException("A resposta veio vazia.") }
         }
-        val response = try {
-            client().beta().messages().create(builder.build())
-        } catch (e: UnauthorizedException) {
-            throw AiException("A chave da API foi recusada. Confira em Configurações.")
-        } catch (e: RateLimitException) {
-            throw AiException("Limite de uso da API atingido. Tente de novo em instantes.")
-        } catch (e: AnthropicServiceException) {
-            throw AiException("Erro da API (${e.statusCode()}): ${e.message}")
-        } catch (e: AnthropicIoException) {
-            throw AiException("Sem conexão com a API. Verifique a internet.")
-        }
-        if (response.stopReason().orElse(null) == BetaStopReason.REFUSAL) {
-            throw AiException("O modelo recusou este pedido.")
-        }
-        response.content().mapNotNull { block -> block.text().orElse(null)?.text() }
-            .joinToString("\n")
-            .trim()
-            .ifEmpty { throw AiException("A resposta veio vazia.") }
-    }
 
     /** Junta as notas soltas com a transcrição e gera notas organizadas no formato do template. */
     suspend fun enhanceNotes(meeting: Meeting, template: NoteTemplate, userName: String): String =

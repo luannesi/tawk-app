@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Tawk</string>
+    <string name="widget_record">Gravar reunião</string>
+    <string name="widget_record_description">Começa a transcrever uma reunião com um toque</string>
 </resources>

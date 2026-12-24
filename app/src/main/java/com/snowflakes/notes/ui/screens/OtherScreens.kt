@@ -1,4 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.snowflakes.notes.ui.screens
 
@@ -12,122 +11,50 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import br.luan.familia.AppDialog
+import br.luan.familia.AppFilterChip
+import br.luan.familia.AppIcons
+import br.luan.familia.AppRow
+import br.luan.familia.AppTopBar
+import br.luan.familia.BottomActions
+import br.luan.familia.EmptyState
+import br.luan.familia.IconAction
+import br.luan.familia.PrimaryButton
+import br.luan.familia.QuietButton
+import br.luan.familia.Space
+import br.luan.familia.ThinDivider
 import com.snowflakes.notes.app
-import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.data.ChatScope
 import com.snowflakes.notes.data.Folder
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.data.NoteTemplate
-import com.snowflakes.notes.data.Settings
 import com.snowflakes.notes.ui.components.ChatPanel
-import com.snowflakes.notes.ui.components.ChoiceRow
 import com.snowflakes.notes.ui.components.MeetingRow
 import com.snowflakes.notes.ui.components.multiRecipes
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-
-@Composable
-private fun BackTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
-    TopAppBar(
-        title = { Text(title) },
-        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar") } },
-        actions = { actions() },
-        colors = com.snowflakes.notes.ui.components.appTopBarColors(),
-    )
-}
 
 // ---------- Busca ----------
 
-@Composable
-fun SearchScreen(onBack: () -> Unit, openMeeting: (Long) -> Unit) {
-    val repo = LocalContext.current.app.repository
-    var query by rememberSaveable { mutableStateOf("") }
-    val results by remember(query) {
-        if (query.isBlank()) flowOf(emptyList<Meeting>()) else repo.search(query)
-    }.collectAsState(initial = emptyList())
-    val recent by repo.meetings.collectAsState(initial = emptyList())
-
-    Scaffold(topBar = { BackTopBar("Buscar", onBack) }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                placeholder = { Text("Título, notas, transcrição, participantes…") },
-                singleLine = true,
-            )
-            if (query.isNotBlank() && results.isEmpty()) {
-                Text(
-                    "Nada encontrado para \"${query.trim()}\". Tente outra palavra ou o nome de um participante.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
-            }
-            LazyColumn {
-                if (query.isBlank()) {
-                    item { com.snowflakes.notes.ui.components.SectionLabel("Recentes") }
-                    items(recent.take(8), key = { "r${it.id}" }) { m -> MeetingRow(m) { openMeeting(m.id) } }
-                }
-                items(results, key = { it.id }) { m ->
-                    MeetingRow(m) { openMeeting(m.id) }
-                    snippet(m, query)?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun snippet(m: Meeting, query: String): String? {
+/** O trecho da nota em volta de [query]; nulo se ela não estiver no texto. */
+internal fun snippet(m: Meeting, query: String): String? {
     val q = query.trim()
+    if (q.isEmpty()) return null
     listOf(m.enhancedNotes, m.myNotes, m.transcript).forEach { text ->
         val i = text.indexOf(q, ignoreCase = true)
         if (i >= 0) {
@@ -144,7 +71,7 @@ private fun snippet(m: Meeting, query: String): String? {
 
 @Composable
 fun AskScreen(onBack: () -> Unit) {
-    Scaffold(topBar = { BackTopBar("Perguntar às reuniões", onBack) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Perguntar às reuniões", onBack = onBack) }) { padding ->
         ChatPanel(
             scope = ChatScope.ALL,
             scopeId = 0,
@@ -167,31 +94,24 @@ fun FoldersScreen(onBack: () -> Unit, openFolder: (Long) -> Unit) {
     var deleting by remember { mutableStateOf<Folder?>(null) }
 
     Scaffold(
-        topBar = { BackTopBar("Pastas", onBack) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { creating = true }, shape = androidx.compose.foundation.shape.CircleShape, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) { Icon(Icons.Outlined.Add, "Nova pasta") }
-        },
+        topBar = { AppTopBar("Pastas", onBack = onBack) },
+        bottomBar = { BottomActions { PrimaryButton("Nova pasta", { creating = true }, Modifier.weight(1f), AppIcons.Plus) } },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             if (folders.isEmpty()) {
                 item {
-                    Text(
-                        "Use pastas para agrupar reuniões por projeto, cliente ou time. Cada pasta tem um chat sobre todas as reuniões dela.",
-                        Modifier.padding(16.dp),
+                    EmptyState(
+                        "Nenhuma pasta ainda",
+                        "Agrupe reuniões por projeto, cliente ou time. Cada pasta tem um chat sobre as reuniões dela.",
                     )
                 }
             }
             items(folders, key = { it.id }) { f ->
-                Row(
-                    Modifier.fillMaxWidth().clickable { openFolder(f.id) }.padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Outlined.Folder, null)
-                    Text(f.name, Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
-                    IconButton(onClick = { editing = f }) { Icon(Icons.Outlined.Edit, "Renomear") }
-                    IconButton(onClick = { deleting = f }) { Icon(Icons.Outlined.Delete, "Excluir") }
+                AppRow(f.name, Modifier.clickable { openFolder(f.id) }, icon = AppIcons.Folder) {
+                    IconAction(AppIcons.Pencil, "Renomear ${f.name}", { editing = f })
+                    IconAction(AppIcons.Trash2, "Excluir ${f.name}", { deleting = f })
                 }
-                HorizontalDivider()
+                ThinDivider(Modifier.padding(horizontal = Space.screen))
             }
         }
     }
@@ -200,7 +120,10 @@ fun FoldersScreen(onBack: () -> Unit, openFolder: (Long) -> Unit) {
         NameDialog(
             title = if (creating) "Nova pasta" else "Renomear pasta",
             initial = editing?.name ?: "",
-            onDismiss = { creating = false; editing = null },
+            onDismiss = {
+                creating = false
+                editing = null
+            },
             onSave = { name ->
                 val target = editing
                 app.appScope.launch { if (target == null) repo.createFolder(name) else repo.renameFolder(target, name) }
@@ -210,28 +133,19 @@ fun FoldersScreen(onBack: () -> Unit, openFolder: (Long) -> Unit) {
         )
     }
     deleting?.let { f ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("Excluir \"${f.name}\"?") },
-            text = { Text("As reuniões continuam salvas, só saem da pasta.") },
-            confirmButton = {
-                TextButton(onClick = { app.appScope.launch { repo.deleteFolder(f) }; deleting = null }) { Text("Excluir") }
-            },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancelar") } },
-        )
+        AppDialog("Excluir \"${f.name}\"?", { deleting = null }, "Excluir", {
+            app.appScope.launch { repo.deleteFolder(f) }
+            deleting = null
+        }, danger = true) { Text("As reuniões continuam salvas, só saem da pasta.") }
     }
 }
 
 @Composable
 private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by remember { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, placeholder = { Text("Nome") }) },
-        confirmButton = { TextButton(onClick = { onSave(name) }, enabled = name.isNotBlank()) { Text("Salvar") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
-    )
+    AppDialog(title, onDismiss, "Salvar", { onSave(name) }, confirmEnabled = name.isNotBlank()) {
+        OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text("Nome") })
+    }
 }
 
 @Composable
@@ -241,16 +155,16 @@ fun FolderScreen(folderId: Long, onBack: () -> Unit, openMeeting: (Long) -> Unit
     val meetings by remember(folderId) { repo.meetingsInFolder(folderId) }.collectAsState(initial = emptyList())
     var tab by rememberSaveable { mutableIntStateOf(0) }
 
-    Scaffold(topBar = { BackTopBar(folder?.name ?: "Pasta", onBack) }) { padding ->
+    Scaffold(topBar = { AppTopBar(folder?.name ?: "Pasta", onBack = onBack) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Reuniões (${meetings.size})") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Chat da pasta") })
+            Row(Modifier.padding(horizontal = Space.screen), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                AppFilterChip(tab == 0, "Reuniões (${meetings.size})", { tab = 0 })
+                AppFilterChip(tab == 1, "Chat da pasta", { tab = 1 })
             }
             if (tab == 0) {
                 LazyColumn(Modifier.fillMaxSize()) {
                     if (meetings.isEmpty()) {
-                        item { Text("Nenhuma reunião aqui. Abra uma nota e use \"Mover para pasta\".", Modifier.padding(16.dp)) }
+                        item { EmptyState("Pasta vazia", "Abra uma nota e use \"Mover para pasta\".") }
                     }
                     items(meetings, key = { it.id }) { m -> MeetingRow(m) { openMeeting(m.id) } }
                 }
@@ -276,32 +190,32 @@ fun TemplatesScreen(onBack: () -> Unit) {
     var editing by remember { mutableStateOf<NoteTemplate?>(null) }
 
     Scaffold(
-        topBar = { BackTopBar("Templates", onBack) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { editing = NoteTemplate(name = "", instructions = "") }, shape = androidx.compose.foundation.shape.CircleShape, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
-                Icon(Icons.Outlined.Add, "Novo template")
+        topBar = { AppTopBar("Modelos de nota", onBack = onBack) },
+        bottomBar = {
+            BottomActions {
+                PrimaryButton("Novo modelo", { editing = NoteTemplate(name = "", instructions = "") }, Modifier.weight(1f), AppIcons.Plus)
             }
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item {
                 Text(
-                    "Templates dizem à IA como organizar as notas de cada tipo de reunião. Edite os prontos ou crie os seus.",
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(16.dp),
+                    "Os modelos dizem à IA como organizar as notas de cada tipo de reunião. Edite os prontos ou crie os seus.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = Space.screen, vertical = Space.l),
                 )
             }
             items(templates, key = { it.id }) { t ->
-                Column(Modifier.fillMaxWidth().clickable { editing = t }.padding(16.dp)) {
+                Column(Modifier.fillMaxWidth().clickable { editing = t }.padding(horizontal = Space.screen, vertical = Space.l)) {
                     Text(t.name, style = MaterialTheme.typography.titleMedium)
                     Text(
                         t.instructions,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         maxLines = 2,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                HorizontalDivider()
+                ThinDivider(Modifier.padding(horizontal = Space.screen))
             }
         }
     }
@@ -309,131 +223,31 @@ fun TemplatesScreen(onBack: () -> Unit) {
     editing?.let { t ->
         var name by remember(t) { mutableStateOf(t.name) }
         var instructions by remember(t) { mutableStateOf(t.instructions) }
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text(if (t.id == 0L) "Novo template" else "Editar template") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Nome") }, singleLine = true)
-                    OutlinedTextField(
-                        value = instructions,
-                        onValueChange = { instructions = it },
-                        label = { Text("Instruções e seções") },
-                        modifier = Modifier.heightIn(min = 160.dp),
-                    )
-                    if (t.id != 0L) {
-                        TextButton(onClick = { app.appScope.launch { repo.deleteTemplate(t) }; editing = null }) {
-                            Text("Excluir template", color = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
+        AppDialog(
+            if (t.id == 0L) "Novo modelo" else "Editar modelo",
+            { editing = null },
+            "Salvar",
+            {
+                app.appScope.launch { repo.saveTemplate(t.copy(name = name.trim(), instructions = instructions.trim())) }
+                editing = null
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        app.appScope.launch { repo.saveTemplate(t.copy(name = name.trim(), instructions = instructions.trim())) }
-                        editing = null
-                    },
-                    enabled = name.isNotBlank() && instructions.isNotBlank(),
-                ) { Text("Salvar") }
-            },
-            dismissButton = { TextButton(onClick = { editing = null }) { Text("Cancelar") } },
-        )
-    }
-}
-
-// ---------- Configurações ----------
-
-private val languages = listOf("pt-BR" to "Português (Brasil)", "pt-PT" to "Português (Portugal)", "en-US" to "English", "es-ES" to "Español")
-
-@Composable
-fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
-    val repo = LocalContext.current.app.repository
-    val scope = rememberCoroutineScope()
-    var apiKey by rememberSaveable { mutableStateOf("") }
-    var userName by rememberSaveable { mutableStateOf("") }
-    var language by rememberSaveable { mutableStateOf("pt-BR") }
-    var saved by remember { mutableStateOf(false) }
-    val stored by repo.settings.settings.collectAsState(initial = null)
-    val mode = stored?.mode
-    val full = mode == AppMode.FULL
-    LaunchedEffect(Unit) {
-        val s = repo.settings.current()
-        apiKey = s.apiKey
-        userName = s.userName
-        language = s.language
-    }
-
-    Scaffold(topBar = { BackTopBar("Configurações", onBack) }) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            confirmEnabled = name.isNotBlank() && instructions.isNotBlank(),
         ) {
-            Text("Modo de uso", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column {
-                AppMode.entries.forEach { m ->
-                    ChoiceRow(m.label, mode == m, m.summary, inset = 0.dp) { scope.launch { repo.settings.setMode(m) } }
-                }
-            }
-
-            if (full) {
-                Text("IA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Nome") }, singleLine = true)
                 OutlinedTextField(
-                    value = apiKey,
-                    onValueChange = { apiKey = it; saved = false },
-                    label = { Text("Chave da API da Anthropic (opcional)") },
-                    placeholder = { Text("sk-ant-…") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth(),
+                    value = instructions,
+                    onValueChange = { instructions = it },
+                    label = { Text("Instruções e seções") },
+                    modifier = Modifier.heightIn(min = 160.dp),
                 )
-                Text(
-                    "Opcional. Sem chave, o app manda notas, transcrição e perguntas para o app Claude, usando o seu plano. " +
-                        "Com uma chave da API (console.anthropic.com, cobrada à parte do plano), as notas são geradas aqui dentro. " +
-                        "A chave fica salva só neste aparelho.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                OutlinedTextField(
-                    value = userName,
-                    onValueChange = { userName = it; saved = false },
-                    label = { Text("Seu nome (aparece nas notas)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            Text("Idioma da transcrição", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                languages.take(2).forEach { (code, label) ->
-                    com.snowflakes.notes.ui.components.AppFilterChip(selected = language == code, label = label, onClick = { language = code; saved = false })
+                if (t.id != 0L) {
+                    QuietButton("Excluir modelo", {
+                        app.appScope.launch { repo.deleteTemplate(t) }
+                        editing = null
+                    }, icon = AppIcons.Trash2, danger = true)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                languages.drop(2).forEach { (code, label) ->
-                    com.snowflakes.notes.ui.components.AppFilterChip(selected = language == code, label = label, onClick = { language = code; saved = false })
-                }
-            }
-
-            Button(shape = MaterialTheme.shapes.small, onClick = {
-                scope.launch {
-                    repo.settings.save(Settings(apiKey = apiKey, language = language, userName = userName))
-                    saved = true
-                }
-            }) { Text(if (saved) "Salvo" else "Salvar") }
-
-            if (full) {
-                HorizontalDivider()
-                TextButton(onClick = openTemplates) { Text("Gerenciar templates de notas") }
-            }
-
-            HorizontalDivider()
-            Text("Privacidade", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                "O áudio nunca é gravado em arquivo: só o texto da transcrição fica salvo, no próprio aparelho. " +
-                    "Notas e transcrições só saem do celular quando você pede notas com IA, usa o chat ou compartilha.",
-                style = MaterialTheme.typography.bodySmall,
-            )
         }
     }
 }

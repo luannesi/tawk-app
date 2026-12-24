@@ -2,6 +2,50 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.0] - 2026-12-24
+
+### Adicionado
+- **Marcar momento importante** durante a gravação, no app e na notificação. A transcrição destaca o toque e o que foi dito em volta.
+- O pedido de notas à IA dá prioridade aos momentos marcados.
+
+## [0.8.0] - 2026-12-23
+
+### Adicionado
+- Na hora de cada reunião do calendário, um aviso pergunta se é para gravar. Tocar em **Gravar** abre a nota da reunião e já começa a transcrever. Liga e desliga em Ajustes.
+- Widget **Gravar reunião**: um toque e a transcrição começa.
+- A busca fica na tela inicial e mostra o trecho em que a palavra aparece.
+- Pro: pastas funcionam como filtro.
+
+### Alterado
+- A tela inicial tem o mesmo desenho em todos os apps da família: busca no topo, lista no meio e dois botões no fim ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
+- Notas agrupadas por dia.
+
+### Corrigido
+- Trocar de modo e voltar logo em seguida não perde mais a escolha.
+- Uma reunião que se repete toda semana ganha uma nota por dia, em vez de reabrir a da semana anterior.
+
+## [0.7.0] - 2026-12-23
+
+### Alterado
+- Modos com nomes novos: **Zen**, **Minimal** e **Pro**. Cada um tem agora uma estrutura própria, igual em todos os apps da família ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
+- Zen: a última nota em foco e um botão que já começa a transcrever.
+- Minimal e Pro: busca no topo da lista, e "Gravar" e "Nova nota" no fim da tela.
+- Pro: pastas em uma linha abaixo da busca, e perguntar às reuniões vira um ícone no topo.
+- Arquivos do repositório renomeados pelo guia de nomenclatura, com conferência na CI ([ADR 0012](docs/adr/familia/0012-especificacoes-e-nomes.md)).
+
+## [0.6.0] - 2026-12-23
+
+### Adicionado
+- Modo **Ultra minimalista**: um toque no microfone já começa a transcrever, e o texto fica pronto para compartilhar.
+- Escolha de tema: sistema, claro ou escuro.
+
+### Alterado
+- Novo ícone: as ondas de áudio do Lucide, em uma só cor, no padrão novo da família.
+- Mesma base dos outros apps da família: tema, componentes, ícones Lucide em linha e tela **Ajustes** ([ADRs](docs/adr/familia/README.md)).
+- O modo Completo agora se chama **Avançado**. Quem já o usava continua nele.
+- "Configurações" passa a ser **Ajustes** e salva cada escolha na hora, sem botão Salvar.
+- As abas da nota viraram filtros, no mesmo desenho dos outros apps, e "templates" passam a se chamar modelos de nota.
+
 ## [0.5.0] - 2026-12-22
 
 ### Adicionado

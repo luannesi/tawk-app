@@ -1,11 +1,12 @@
 package com.snowflakes.notes
 
+import br.luan.familia.AppMode
 import com.snowflakes.notes.ai.Prompts
 import com.snowflakes.notes.data.BuiltInTemplates
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.data.Settings
-import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.ui.components.meetingAsMarkdown
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,7 +28,7 @@ class PromptsTest {
         assertTrue("(sem transcrição)" in text)
     }
 
-    /** O modo Minimalista usa sempre este template. */
+    /** O modo Minimal usa sempre este template. */
     @Test fun generalTemplateExists() = assertEquals(1, BuiltInTemplates.all.count { it.builtIn && it.name == "Geral" })
 
     @Test fun sharingLeavesTheTranscriptOutUnlessAsked() {
