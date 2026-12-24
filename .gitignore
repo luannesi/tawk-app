@@ -19,3 +19,7 @@ local.properties
 segredo.txt
 *.apk
 *.aab
+
+# Motor e modelos do protótipo de vozes: baixados pela CI
+prototipo-vozes/libs/
+prototipo-vozes/src/main/assets/

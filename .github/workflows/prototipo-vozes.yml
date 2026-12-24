@@ -1,0 +1,45 @@
+name: Protótipo de vozes
+
+# App de teste para medir, no celular, a separação de quem falou. Baixa o motor e os modelos com a soma conferida.
+on:
+  pull_request:
+    paths: ["prototipo-vozes/**", ".github/workflows/prototipo-vozes.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    name: Gerar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar o motor e os modelos
+        run: |
+          base=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          mkdir -p prototipo-vozes/libs prototipo-vozes/src/main/assets
+          curl -sfL --retry 3 -o prototipo-vozes/libs/sherpa-onnx.aar $base/v2.0.4/sherpa-onnx-static-link-onnxruntime-2.0.4.aar
+          curl -sfL --retry 3 -o fala.tar.bz2 $base/speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2
+          curl -sfL --retry 3 -o prototipo-vozes/src/main/assets/voz.onnx "$base/speaker-recongition-models/wespeaker_en_voxceleb_CAM++.onnx"
+          sha256sum -c <<'SOMAS'
+          0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3a3975087  prototipo-vozes/libs/sherpa-onnx.aar
+          24615ee884c897d9d2ba09bb4d30da6bb1b15e685065962db5b02e76e4996488  fala.tar.bz2
+          00eddc01af58afef93d870df1138e41711619b4b7c1c505b48106ee003daa833  prototipo-vozes/src/main/assets/voz.onnx
+          SOMAS
+          tar xjf fala.tar.bz2 -O sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx > prototipo-vozes/src/main/assets/fala.onnx
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :prototipo-vozes:testReleaseUnitTest :prototipo-vozes:assembleRelease
+      - name: Pôr no release do protótipo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp prototipo-vozes/build/outputs/apk/release/*.apk vozes-teste.apk
+          gh release view prototipo-vozes >/dev/null 2>&1 ||
+            gh release create prototipo-vozes --prerelease --title "Protótipo de vozes" --target "${{ github.event.pull_request.base.sha }}" \
+              --notes "Só para medir. Não é uma versão do Tawk."
+          gh release upload prototipo-vozes vozes-teste.apk --clobber
