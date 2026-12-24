@@ -13,15 +13,34 @@ android {
         applicationId = "com.snowflakes.notes"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.4.1"
+        versionCode = 6
+        versionName = "0.5.0"
+    }
+
+    // Chave fixa das versões publicadas, vinda do ambiente (docs/ASSINATURA.md).
+    val storeFromEnv = System.getenv("SIGNING_STORE_FILE")
+    signingConfigs {
+        if (storeFromEnv != null) {
+            create("release") {
+                storeFile = file(storeFromEnv)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+    // As telas são abertas e fotografadas nos testes (app/build/screenshots).
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -75,4 +94,10 @@ dependencies {
     // SDK oficial da Anthropic (Java, funciona em Kotlin)
     implementation("com.anthropic:anthropic-java:3.25.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.15.1")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

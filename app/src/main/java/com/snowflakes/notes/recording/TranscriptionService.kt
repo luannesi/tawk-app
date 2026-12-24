@@ -416,7 +416,7 @@ class TranscriptionService : Service() {
             PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, SnowflakesApp.RECORDING_CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle("Transcrevendo a reunião")
             .setContentText("Toque em Parar quando terminar. O áudio não é guardado.")
             .setOngoing(true)

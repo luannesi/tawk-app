@@ -1,8 +1,20 @@
+# Compilação
 .gradle/
+.kotlin/
 build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Ambiente local
 local.properties
 .idea/
 *.iml
 .DS_Store
-captures/
-.kotlin/
+
+# Chaves e pacotes: nunca versionar
+*.jks
+*.keystore
+segredo.txt
+*.apk
+*.aab

@@ -72,7 +72,7 @@ private fun inline(text: String): AnnotatedString = buildAnnotatedString {
         if (text.startsWith("**", i)) {
             val end = text.indexOf("**", i + 2)
             if (end > i + 2) {
-                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(text.substring(i + 2, end)) }
+                withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(text.substring(i + 2, end)) }
                 i = end + 2
                 continue
             }

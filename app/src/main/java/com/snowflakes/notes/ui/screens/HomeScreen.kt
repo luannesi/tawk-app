@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.snowflakes.notes.app
 import com.snowflakes.notes.calendar.CalendarEvent
+import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.ui.components.AppCard
 import com.snowflakes.notes.ui.components.LineIcon
 import com.snowflakes.notes.ui.components.MeetingRow
@@ -81,6 +82,11 @@ fun HomeScreen(
     val meetings by repo.meetings.collectAsState(initial = emptyList())
     val folders by repo.folders.collectAsState(initial = emptyList())
 
+    val settings by repo.settings.settings.collectAsState(initial = null)
+    // Até ler o modo salvo, nada é desenhado, para a tela não trocar de cara na abertura.
+    val mode = settings?.mode ?: return
+    val full = mode == AppMode.FULL
+
     var events by remember { mutableStateOf<List<CalendarEvent>>(emptyList()) }
     var hasCalendar by remember { mutableStateOf(app.calendar.hasPermission()) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -88,12 +94,12 @@ fun HomeScreen(
         hasCalendar = it
         refresh++
     }
-    LaunchedEffect(hasCalendar, refresh) { events = app.calendar.upcoming() }
+    LaunchedEffect(hasCalendar, refresh, full) { if (full) events = app.calendar.upcoming() }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Snowflakes", style = MaterialTheme.typography.titleLarge) },
+                title = { Text("Tawk", style = MaterialTheme.typography.titleLarge) },
                 actions = {
                     IconButton(onClick = openSearch) { LineIcon(Icons.Outlined.Search, "Buscar") }
                     IconButton(onClick = openSettings) { LineIcon(Icons.Outlined.Settings, "Configurações") }
@@ -116,109 +122,111 @@ fun HomeScreen(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(bottom = 96.dp),
         ) {
-            item {
-                AppCard(Modifier.padding(horizontal = Space.l, vertical = Space.s), onClick = openAsk) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        LineIcon(Icons.Outlined.AutoAwesome, null)
-                        Spacer(Modifier.width(Space.m))
-                        Column(Modifier.weight(1f)) {
-                            Text("Perguntar às reuniões", style = MaterialTheme.typography.titleMedium)
-                            Text("Decisões, pendências e temas de todas as notas", style = MaterialTheme.typography.bodySmall, color = t.text2)
+            if (full) {
+                item {
+                    AppCard(Modifier.padding(horizontal = Space.l, vertical = Space.s), onClick = openAsk) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            LineIcon(Icons.Outlined.AutoAwesome, null)
+                            Spacer(Modifier.width(Space.m))
+                            Column(Modifier.weight(1f)) {
+                                Text("Perguntar às reuniões", style = MaterialTheme.typography.titleMedium)
+                                Text("Decisões, pendências e temas de todas as notas", style = MaterialTheme.typography.bodySmall, color = t.text2)
+                            }
+                            LineIcon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null)
                         }
-                        LineIcon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null)
                     }
                 }
-            }
 
-            item { SectionLabel("Próximas reuniões") }
-            if (!hasCalendar) {
-                item {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = Space.l),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                item { SectionLabel("Próximas reuniões") }
+                if (!hasCalendar) {
+                    item {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = Space.l),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "Conecte o calendário para começar as notas com um toque.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = t.text2,
+                                modifier = Modifier.weight(1f).padding(end = Space.m),
+                            )
+                            OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) }) {
+                                Text("Conectar")
+                            }
+                        }
+                    }
+                } else if (events.isEmpty()) {
+                    item {
                         Text(
-                            "Conecte o calendário para começar as notas com um toque.",
+                            "Nada nas próximas 24 horas.",
                             style = MaterialTheme.typography.bodySmall,
                             color = t.text2,
-                            modifier = Modifier.weight(1f).padding(end = Space.m),
+                            modifier = Modifier.padding(horizontal = Space.l),
                         )
-                        OutlinedButton(onClick = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) }) {
-                            Text("Conectar")
+                    }
+                } else {
+                    items(events, key = { "e${it.id}-${it.start}" }) { e ->
+                        val now = System.currentTimeMillis()
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = Space.l, end = Space.s, top = Space.xs, bottom = Space.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(e.title, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    buildString {
+                                        append("${formatTime(e.start)}–${formatTime(e.end)}")
+                                        if (e.start <= now) append(" · agora")
+                                        if (e.attendees.isNotEmpty()) append(" · ${e.attendees.size} participantes")
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (e.start <= now) t.accent else t.text2,
+                                )
+                            }
+                            TextButton(onClick = {
+                                scope.launch {
+                                    openMeeting(repo.meetingForEvent(e.id, e.title, e.attendees.joinToString(", "), e.start))
+                                }
+                            }) { Text("Abrir notas") }
                         }
                     }
                 }
-            } else if (events.isEmpty()) {
+
                 item {
-                    Text(
-                        "Nada nas próximas 24 horas.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = t.text2,
-                        modifier = Modifier.padding(horizontal = Space.l),
-                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                        SectionLabel("Pastas", Modifier.weight(1f))
+                        TextButton(onClick = openFolders, modifier = Modifier.padding(end = Space.s)) { Text("Gerenciar") }
+                    }
                 }
-            } else {
-                items(events, key = { "e${it.id}-${it.start}" }) { e ->
-                    val now = System.currentTimeMillis()
+                item {
                     Row(
-                        Modifier.fillMaxWidth().padding(start = Space.l, end = Space.s, top = Space.xs, bottom = Space.xs),
-                        verticalAlignment = Alignment.CenterVertically,
+                        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.l),
+                        horizontalArrangement = Arrangement.spacedBy(Space.s),
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(e.title, style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                buildString {
-                                    append("${formatTime(e.start)}–${formatTime(e.end)}")
-                                    if (e.start <= now) append(" · agora")
-                                    if (e.attendees.isNotEmpty()) append(" · ${e.attendees.size} participantes")
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (e.start <= now) t.accent else t.text2,
+                        val chipColors = AssistChipDefaults.assistChipColors(labelColor = t.text, leadingIconContentColor = t.text2)
+                        if (folders.isEmpty()) {
+                            AssistChip(
+                                onClick = openFolders,
+                                label = { Text("Criar pasta") },
+                                leadingIcon = { Icon(Icons.Outlined.Add, null, Modifier.width(18.dp)) },
+                                shape = CircleShape,
+                                colors = chipColors,
                             )
                         }
-                        TextButton(onClick = {
-                            scope.launch {
-                                openMeeting(repo.meetingForEvent(e.id, e.title, e.attendees.joinToString(", "), e.start))
-                            }
-                        }) { Text("Abrir notas") }
+                        folders.forEach { f ->
+                            AssistChip(
+                                onClick = { openFolder(f.id) },
+                                label = { Text(f.name) },
+                                leadingIcon = { Icon(Icons.Outlined.Folder, null, Modifier.width(18.dp)) },
+                                shape = CircleShape,
+                                colors = chipColors,
+                            )
+                        }
                     }
                 }
             }
 
-            item {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                    SectionLabel("Pastas", Modifier.weight(1f))
-                    TextButton(onClick = openFolders, modifier = Modifier.padding(end = Space.s)) { Text("Gerenciar") }
-                }
-            }
-            item {
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.l),
-                    horizontalArrangement = Arrangement.spacedBy(Space.s),
-                ) {
-                    val chipColors = AssistChipDefaults.assistChipColors(labelColor = t.text, leadingIconContentColor = t.text2)
-                    if (folders.isEmpty()) {
-                        AssistChip(
-                            onClick = openFolders,
-                            label = { Text("Criar pasta") },
-                            leadingIcon = { Icon(Icons.Outlined.Add, null, Modifier.width(18.dp)) },
-                            shape = CircleShape,
-                            colors = chipColors,
-                        )
-                    }
-                    folders.forEach { f ->
-                        AssistChip(
-                            onClick = { openFolder(f.id) },
-                            label = { Text(f.name) },
-                            leadingIcon = { Icon(Icons.Outlined.Folder, null, Modifier.width(18.dp)) },
-                            shape = CircleShape,
-                            colors = chipColors,
-                        )
-                    }
-                }
-            }
-
-            item { SectionLabel("Reuniões") }
+            item { SectionLabel(if (full) "Reuniões" else "Suas notas") }
             if (meetings.isEmpty()) {
                 item {
                     Column(Modifier.padding(horizontal = Space.l, vertical = Space.s)) {

@@ -54,12 +54,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.snowflakes.notes.app
+import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.data.ChatScope
 import com.snowflakes.notes.data.Folder
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.data.NoteTemplate
 import com.snowflakes.notes.data.Settings
 import com.snowflakes.notes.ui.components.ChatPanel
+import com.snowflakes.notes.ui.components.ChoiceRow
 import com.snowflakes.notes.ui.components.MeetingRow
 import com.snowflakes.notes.ui.components.multiRecipes
 import kotlinx.coroutines.flow.flowOf
@@ -352,6 +354,9 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
     var userName by rememberSaveable { mutableStateOf("") }
     var language by rememberSaveable { mutableStateOf("pt-BR") }
     var saved by remember { mutableStateOf(false) }
+    val stored by repo.settings.settings.collectAsState(initial = null)
+    val mode = stored?.mode
+    val full = mode == AppMode.FULL
     LaunchedEffect(Unit) {
         val s = repo.settings.current()
         apiKey = s.apiKey
@@ -364,32 +369,41 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("IA", style = MaterialTheme.typography.titleMedium)
-            OutlinedTextField(
-                value = apiKey,
-                onValueChange = { apiKey = it; saved = false },
-                label = { Text("Chave da API da Anthropic (opcional)") },
-                placeholder = { Text("sk-ant-…") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                "Opcional. Sem chave, o app manda notas, transcrição e perguntas para o app Claude, usando o seu plano. " +
-                    "Com uma chave da API (console.anthropic.com, cobrada à parte do plano), as notas são geradas aqui dentro. " +
-                    "A chave fica salva só neste aparelho.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            OutlinedTextField(
-                value = userName,
-                onValueChange = { userName = it; saved = false },
-                label = { Text("Seu nome (aparece nas notas)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Text("Modo de uso", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column {
+                AppMode.entries.forEach { m ->
+                    ChoiceRow(m.label, mode == m, m.summary, inset = 0.dp) { scope.launch { repo.settings.setMode(m) } }
+                }
+            }
 
-            Text("Idioma da transcrição", style = MaterialTheme.typography.titleMedium)
+            if (full) {
+                Text("IA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(
+                    value = apiKey,
+                    onValueChange = { apiKey = it; saved = false },
+                    label = { Text("Chave da API da Anthropic (opcional)") },
+                    placeholder = { Text("sk-ant-…") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "Opcional. Sem chave, o app manda notas, transcrição e perguntas para o app Claude, usando o seu plano. " +
+                        "Com uma chave da API (console.anthropic.com, cobrada à parte do plano), as notas são geradas aqui dentro. " +
+                        "A chave fica salva só neste aparelho.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(
+                    value = userName,
+                    onValueChange = { userName = it; saved = false },
+                    label = { Text("Seu nome (aparece nas notas)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            Text("Idioma da transcrição", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 languages.take(2).forEach { (code, label) ->
                     com.snowflakes.notes.ui.components.AppFilterChip(selected = language == code, label = label, onClick = { language = code; saved = false })
@@ -401,18 +415,20 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
                 }
             }
 
-            Button(onClick = {
+            Button(shape = MaterialTheme.shapes.small, onClick = {
                 scope.launch {
                     repo.settings.save(Settings(apiKey = apiKey, language = language, userName = userName))
                     saved = true
                 }
             }) { Text(if (saved) "Salvo" else "Salvar") }
 
-            HorizontalDivider()
-            TextButton(onClick = openTemplates) { Text("Gerenciar templates de notas") }
+            if (full) {
+                HorizontalDivider()
+                TextButton(onClick = openTemplates) { Text("Gerenciar templates de notas") }
+            }
 
             HorizontalDivider()
-            Text("Privacidade", style = MaterialTheme.typography.titleMedium)
+            Text("Privacidade", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 "O áudio nunca é gravado em arquivo: só o texto da transcrição fica salvo, no próprio aparelho. " +
                     "Notas e transcrições só saem do celular quando você pede notas com IA, usa o chat ou compartilha.",

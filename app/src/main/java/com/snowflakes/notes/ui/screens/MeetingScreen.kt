@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.snowflakes.notes.app
+import com.snowflakes.notes.data.AppMode
 import com.snowflakes.notes.data.ChatScope
 import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.recording.RecordingManager
@@ -138,6 +139,7 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
     }
 
     val isThisRecording = recording.meetingId == meetingId
+    val full = settings?.mode == AppMode.FULL
     val language = settings?.language ?: "pt-BR"
     val permissions = buildList {
         add(Manifest.permission.RECORD_AUDIO)
@@ -163,6 +165,8 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
     }
 
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // O chat só existe no modo Completo.
+    val shownTab = if (full) tab else tab.coerceAtMost(1)
     var menuOpen by remember { mutableStateOf(false) }
     var shareDialog by remember { mutableStateOf(false) }
     var folderDialog by remember { mutableStateOf(false) }
@@ -179,14 +183,14 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
                 colors = com.snowflakes.notes.ui.components.appTopBarColors(),
                 actions = {
                     IconButton(onClick = { shareDialog = true }) { Icon(Icons.Outlined.Share, "Compartilhar") }
-                    IconButton(onClick = {
+                    if (full) IconButton(onClick = {
                         meeting?.let { copyText(context, meetingAsMarkdown(it.copy(title = title, myNotes = myNotes), false)) }
                     }) { Icon(Icons.Outlined.ContentCopy, "Copiar") }
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Outlined.MoreVert, "Mais") }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(text = { Text("Mover para pasta") }, onClick = { menuOpen = false; folderDialog = true })
-                            DropdownMenuItem(text = { Text("Participantes") }, onClick = { menuOpen = false; attendeesDialog = true })
+                            if (full) DropdownMenuItem(text = { Text("Mover para pasta") }, onClick = { menuOpen = false; folderDialog = true })
+                            if (full) DropdownMenuItem(text = { Text("Participantes") }, onClick = { menuOpen = false; attendeesDialog = true })
                             DropdownMenuItem(text = { Text("Excluir nota") }, onClick = { menuOpen = false; deleteDialog = true })
                         }
                     }
@@ -208,7 +212,7 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
                 value = title,
                 onValueChange = { title = it },
                 placeholder = { Text("Título da reunião", style = MaterialTheme.typography.headlineSmall) },
-                textStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+                textStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = TextFieldDefaults.colors(
@@ -229,15 +233,15 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
-            TabRow(selectedTabIndex = tab, modifier = Modifier.padding(top = 8.dp)) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Notas") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Transcrição") })
-                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Chat") })
+            TabRow(selectedTabIndex = shownTab, modifier = Modifier.padding(top = 8.dp)) {
+                Tab(selected = shownTab == 0, onClick = { tab = 0 }, text = { Text("Notas") })
+                Tab(selected = shownTab == 1, onClick = { tab = 1 }, text = { Text("Transcrição") })
+                if (full) Tab(selected = shownTab == 2, onClick = { tab = 2 }, text = { Text("Chat") })
             }
             when {
                 m == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                tab == 0 -> NotesTab(m, myNotes, onNotesChange = { myNotes = it })
-                tab == 1 -> TranscriptTab(m, if (isThisRecording) recording.partial else "")
+                shownTab == 0 -> NotesTab(m, full, myNotes, onNotesChange = { myNotes = it })
+                shownTab == 1 -> TranscriptTab(m, if (isThisRecording) recording.partial else "")
                 else -> ChatPanel(
                     scope = ChatScope.MEETING,
                     scopeId = meetingId,
@@ -348,6 +352,7 @@ private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: S
                 modifier = Modifier.weight(1f).padding(end = 12.dp),
             )
             Button(
+                shape = MaterialTheme.shapes.small,
                 onClick = onToggle,
                 modifier = Modifier.heightIn(min = 44.dp),
                 colors = if (recording) ButtonDefaults.buttonColors(
@@ -363,14 +368,15 @@ private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: S
 }
 
 @Composable
-private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) -> Unit) {
+private fun NotesTab(meeting: Meeting, full: Boolean, myNotes: String, onNotesChange: (String) -> Unit) {
     val context = LocalContext.current
     val app = context.app
     val repo = app.repository
     val templates by repo.templates.collectAsState(initial = emptyList())
     val enhancing by repo.enhancing.collectAsState()
     val settings by repo.settings.settings.collectAsState(initial = null)
-    val hasKey = !settings?.apiKey.isNullOrBlank()
+    // No Minimalista o caminho é um só: enviar para o app Claude, com o template Geral.
+    val hasKey = full && !settings?.apiKey.isNullOrBlank()
     val busy = meeting.id in enhancing
 
     var showAi by rememberSaveable(meeting.id) { mutableStateOf(true) }
@@ -378,7 +384,11 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
     var aiDraft by remember { mutableStateOf("") }
     var templateMenu by remember { mutableStateOf(false) }
     var chosenTemplateId by rememberSaveable(meeting.id) { mutableStateOf(meeting.templateId) }
-    val selectedTemplate = templates.firstOrNull { it.id == chosenTemplateId } ?: templates.firstOrNull()
+    val selectedTemplate = if (full) {
+        templates.firstOrNull { it.id == chosenTemplateId } ?: templates.firstOrNull()
+    } else {
+        templates.firstOrNull { it.builtIn && it.name == "Geral" } ?: templates.firstOrNull()
+    }
 
     fun generate(templateId: Long) {
         app.appScope.launch {
@@ -424,8 +434,8 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
                 com.snowflakes.notes.ui.components.AppFilterChip(selected = !showAi, label = "Minhas notas", onClick = { showAi = false })
             }
             Box(Modifier.weight(1f))
-            Box {
-                OutlinedButton(onClick = { templateMenu = true }) { Text(selectedTemplate?.name ?: "Template") }
+            if (full) Box {
+                OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { templateMenu = true }) { Text(selectedTemplate?.name ?: "Template") }
                 DropdownMenu(expanded = templateMenu, onDismissRequest = { templateMenu = false }) {
                     templates.forEach { t ->
                         DropdownMenuItem(
@@ -489,7 +499,7 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
             ) {
                 if (hasAi && showAi && editingAi) {
                     TextButton(onClick = { editingAi = false }) { Text("Cancelar") }
-                    Button(onClick = {
+                    Button(shape = MaterialTheme.shapes.small, onClick = {
                         app.appScope.launch { repo.setEnhancedNotes(meeting.id, aiDraft) }
                         editingAi = false
                     }) { Text("Salvar") }
@@ -502,10 +512,11 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
                         Text(" Colar resposta")
                     }
                     if (hasKey) {
-                        OutlinedButton(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
+                        OutlinedButton(shape = MaterialTheme.shapes.small, onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
                             Text("Enviar para o Claude")
                         }
                         FilledTonalButton(
+                            shape = MaterialTheme.shapes.small,
                             onClick = { selectedTemplate?.let { generate(it.id); showAi = true } },
                             enabled = selectedTemplate != null && hasMaterial,
                         ) {
@@ -513,7 +524,7 @@ private fun NotesTab(meeting: Meeting, myNotes: String, onNotesChange: (String) 
                             Text(if (hasAi) " Gerar de novo" else " Gerar notas")
                         }
                     } else {
-                        FilledTonalButton(onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
+                        FilledTonalButton(shape = MaterialTheme.shapes.small, onClick = { sendToClaude() }, enabled = selectedTemplate != null && hasMaterial) {
                             Icon(Icons.AutoMirrored.Outlined.Send, null, Modifier.size(18.dp))
                             Text(" Enviar para o Claude")
                         }

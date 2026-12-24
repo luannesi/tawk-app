@@ -28,6 +28,7 @@ class SnowflakesApp : Application() {
         val settings = SettingsStore(this)
         repository = Repository(AppDatabase.build(this), settings, ClaudeService(settings))
         calendar = CalendarRepository(this)
+        appScope.launch { settings.keepInitialMode() }
         appScope.launch { repository.seedTemplatesIfEmpty() }
 
         val channel = NotificationChannel(
