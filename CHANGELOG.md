@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.10.0] - 2026-12-24
+
+### Adicionado
+- **Enviar para:** compartilhar mostra primeiro os apps da família instalados. Para o Lyst vão só os próximos passos.
+- Texto mandado por outro app vira uma nota nova.
+
 ## [0.9.0] - 2026-12-24
 
 ### Adicionado

@@ -74,13 +74,13 @@ import com.snowflakes.notes.data.Moments
 import com.snowflakes.notes.recording.RecordingManager
 import com.snowflakes.notes.ui.components.ChatPanel
 import com.snowflakes.notes.ui.components.MarkdownText
+import com.snowflakes.notes.ui.components.SendNotes
 import com.snowflakes.notes.ui.components.copyText
 import com.snowflakes.notes.ui.components.formatDateTime
 import com.snowflakes.notes.ui.components.meetingAsMarkdown
 import com.snowflakes.notes.ui.components.meetingRecipes
 import com.snowflakes.notes.ui.components.readClipboard
 import com.snowflakes.notes.ui.components.sendToClaudeApp
-import com.snowflakes.notes.ui.components.shareText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -187,6 +187,8 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit, startRecording: Boolean =
             else -> tab.coerceAtMost(1)
         }
     var menuOpen by remember { mutableStateOf(false) }
+    // Com ou sem a transcrição, enquanto a pessoa escolhe para onde enviar.
+    var sending by remember { mutableStateOf<Boolean?>(null) }
     var shareDialog by remember { mutableStateOf(false) }
     var folderDialog by remember { mutableStateOf(false) }
     var attendeesDialog by remember { mutableStateOf(false) }
@@ -196,13 +198,7 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit, startRecording: Boolean =
         topBar = {
             AppTopBar(if (ultra) "Transcrição" else "Nota", onBack = onBack) {
                 IconAction(AppIcons.Share2, "Compartilhar", {
-                    val m = meeting
-                    if (ultra && m != null) {
-                        val current = m.copy(title = title, myNotes = myNotes)
-                        shareText(context, current.title, meetingAsMarkdown(current, includeTranscript = true))
-                    } else {
-                        shareDialog = true
-                    }
+                    if (ultra) sending = true else shareDialog = true
                 })
                 if (full) {
                     IconAction(AppIcons.Copy, "Copiar", {
@@ -296,18 +292,19 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit, startRecording: Boolean =
 
     val m = meeting
     if (shareDialog && m != null) {
-        val current = m.copy(title = title, myNotes = myNotes)
-
         fun share(withTranscript: Boolean) {
             shareDialog = false
-            shareText(context, current.title, meetingAsMarkdown(current, includeTranscript = withTranscript))
+            sending = withTranscript
         }
         AppDialog("Compartilhar", { shareDialog = false }, "Só as notas", { share(false) }, dismiss = null) {
             Column {
-                Text("Envie para Slack, Notion, e-mail ou qualquer app instalado.")
+                Text("Envie para outro app da família, Slack, Notion, e-mail ou qualquer app instalado.")
                 SecondaryButton("Notas e transcrição", { share(true) }, Modifier.fillMaxWidth().padding(top = Space.l))
             }
         }
+    }
+    sending?.let { withTranscript ->
+        if (m != null) SendNotes(m.copy(title = title, myNotes = myNotes), withTranscript) { sending = null }
     }
     if (folderDialog && m != null) {
         val folders by repo.folders.collectAsState(initial = emptyList())

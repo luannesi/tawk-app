@@ -1,7 +1,11 @@
 package com.snowflakes.notes
 
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.view.View
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -15,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
+import androidx.test.platform.app.InstrumentationRegistry
 import br.luan.familia.AppMode
 import br.luan.familia.ThemeMode
 import com.snowflakes.notes.data.Meeting
@@ -26,8 +31,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 
 /** Abre o app de verdade nos três modos e salva imagens das telas para revisão. */
@@ -80,6 +87,39 @@ class ScreensTest {
         compose.onNodeWithContentDescription("Voltar").performClick()
         waitText("Hoje")
 
+        // Um texto mandado por outro app vira uma nota, com o assunto como título.
+        val sent =
+            Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, "Visita")
+                .putExtra(Intent.EXTRA_TEXT, "## Próximos passos\n- ligar para a Ana\n\n## Dúvidas\n- custo")
+        compose.runOnUiThread { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, sent) }
+        waitText("Visita")
+
+        // Com o Lyst instalado, ele aparece em Enviar para e recebe só os próximos passos.
+        val lyst = ComponentName("com.applistas", "com.applistas.MainActivity")
+        shadowOf(app.packageManager).run {
+            addActivityIfNotPresent(lyst)
+            addIntentFilterForActivity(
+                lyst,
+                IntentFilter(Intent.ACTION_SEND).apply {
+                    addCategory(Intent.CATEGORY_DEFAULT)
+                    addDataType("text/plain")
+                },
+            )
+        }
+        compose.onNodeWithContentDescription("Compartilhar").performClick()
+        compose.onNodeWithText("Só as notas").performClick()
+        waitText("Pôr em uma lista")
+        val dialog = checkNotNull(ShadowDialog.getLatestDialog().window).decorView
+        shot("8_enviar_para", dialog)
+        compose.onNodeWithText("Lyst").performClick()
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals("com.applistas", started.`package`)
+        assertEquals("- ligar para a Ana", started.getStringExtra(Intent.EXTRA_TEXT))
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitText("Hoje")
+
         // A busca é na própria tela, dentro das notas também.
         compose.onNode(hasSetTextAction()).performTextInput("sexta")
         waitFor("trecho achado") { compose.onAllNodesWithText("o prazo é sexta", substring = true).fetchSemanticsNodes().isNotEmpty() }
@@ -115,9 +155,8 @@ class ScreensTest {
 
     private fun described(text: String) = compose.onAllNodesWithContentDescription(text).fetchSemanticsNodes().size
 
-    private fun shot(name: String) {
+    private fun shot(name: String, view: View = compose.activity.window.decorView) {
         compose.waitForIdle()
-        val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         compose.runOnUiThread { view.draw(Canvas(bitmap)) }
         val dir = File("build/screenshots").apply { mkdirs() }

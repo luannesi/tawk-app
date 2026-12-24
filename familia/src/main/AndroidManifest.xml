@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Para saber quais apps da família estão instalados e oferecê-los em Enviar para. -->
+    <queries>
+        <package android:name="br.luan.coletas" />
+        <package android:name="br.luan.coletas.teste" />
+        <package android:name="com.applistas" />
+        <package android:name="com.applistas.teste" />
+        <package android:name="com.snowflakes.notes" />
+        <package android:name="com.snowflakes.notes.teste" />
+        <package android:name="br.luan.scancam" />
+        <package android:name="br.luan.scancam.teste" />
+    </queries>
+</manifest>
