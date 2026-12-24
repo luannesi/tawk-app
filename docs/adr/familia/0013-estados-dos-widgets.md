@@ -17,8 +17,8 @@ Todo app tem um widget de um toque para a sua ação mais rápida, com o mesmo d
 | Klip | Nota de voz | `audio-waveform` |
 | Nyte | Liga e desliga; outro, maior, com os perfis | `moon` |
 | Lyst | Adiciona itens a uma lista escolhida | `list-plus` |
-| Tawk | Grava uma reunião | `mic` |
-| Skan | Abre a câmera | `camera` |
+| Tawk | Grava uma reunião; fica cheio enquanto grava | `circle-dot` |
+| Skan | Abre a câmera | `scan-line` |
 
 O que o widget dispara só pode ser aberto pelo próprio app quando liga o microfone ou grava dados.
 

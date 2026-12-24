@@ -9,10 +9,14 @@ import com.snowflakes.notes.calendar.CalendarRepository
 import com.snowflakes.notes.data.AppDatabase
 import com.snowflakes.notes.data.Repository
 import com.snowflakes.notes.data.SettingsStore
+import com.snowflakes.notes.recording.RecordWidget
+import com.snowflakes.notes.recording.RecordingManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class SnowflakesApp : Application() {
@@ -34,6 +38,13 @@ class SnowflakesApp : Application() {
         calendar = CalendarRepository(this)
         appScope.launch { settings.keepInitialMode() }
         appScope.launch { repository.seedTemplatesIfEmpty() }
+        // Também na abertura: se o sistema encerrou o app no meio de uma gravação, o widget volta ao normal.
+        appScope.launch {
+            RecordingManager.state
+                .map { it.isRecording }
+                .distinctUntilChanged()
+                .collect { RecordWidget().refresh(this@SnowflakesApp) }
+        }
 
         val channel =
             NotificationChannel(

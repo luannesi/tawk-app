@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- circle-dot do Lucide, gravando: o disco cheio e o ponto na cor do fundo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#0B0B0B"
+        android:pathData="M22 0h56a22 22 0 0 1 22 22v56a22 22 0 0 1-22 22h-56a22 22 0 0 1-22-22v-56a22 22 0 0 1 22-22Z" />
+    <group android:scaleX="2.083" android:scaleY="2.083" android:translateX="25" android:translateY="25">
+        <path
+            android:pathData="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z"
+            android:fillColor="#0B0B0B"
+            android:strokeColor="#0B0B0B"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
