@@ -33,7 +33,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :prototipo-vozes:testReleaseUnitTest :prototipo-vozes:assembleRelease
+      - run: ./gradlew :prototipo-vozes:testDebugUnitTest :prototipo-vozes:assembleRelease
       - name: Pôr no release do protótipo
         env:
           GH_TOKEN: ${{ github.token }}
