@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -18,6 +19,7 @@ import br.luan.familia.FamiliaTheme
 import br.luan.familia.ThemeMode
 import br.luan.familia.isDark
 import com.snowflakes.notes.calendar.MeetingReminder
+import com.snowflakes.notes.data.Meeting
 import com.snowflakes.notes.ui.screens.AskScreen
 import com.snowflakes.notes.ui.screens.FolderScreen
 import com.snowflakes.notes.ui.screens.FoldersScreen
@@ -34,7 +36,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        readIntent(intent)
+        // Ao girar a tela, o mesmo pedido volta: só vale na primeira vez.
+        if (savedInstanceState == null) readIntent(intent)
         setContent {
             val settings by app.repository.settings.settings
                 .collectAsStateWithLifecycle(initialValue = null)
@@ -118,9 +121,25 @@ class MainActivity : ComponentActivity() {
     private fun readIntent(intent: Intent?) {
         val id = intent?.getLongExtra(EXTRA_MEETING_ID, -1L) ?: -1L
         if (id >= 0) pendingMeeting.value = id
+        if (intent?.action == Intent.ACTION_SEND) createFrom(intent)
+    }
+
+    /** Texto mandado por outro app vira as notas de uma reunião nova. */
+    private fun createFrom(intent: Intent) {
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.take(MAX_TEXT)
+        if (text.isNullOrEmpty()) return
+        val title =
+            intent
+                .getStringExtra(Intent.EXTRA_SUBJECT)
+                ?.trim()
+                .orEmpty()
+                .take(MAX_TITLE)
+        lifecycleScope.launch { pendingMeeting.value = app.repository.createMeeting(Meeting(title = title, myNotes = text)) }
     }
 
     companion object {
         const val EXTRA_MEETING_ID = "open_meeting_id"
+        private const val MAX_TEXT = 100_000
+        private const val MAX_TITLE = 200
     }
 }

@@ -14,9 +14,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import br.luan.familia.FamilyApp
+import br.luan.familia.SendTo
 import br.luan.familia.Space
 import br.luan.familia.ThinDivider
 import com.snowflakes.notes.data.Meeting
+import com.snowflakes.notes.data.NextSteps
 import kotlinx.coroutines.flow.map
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -86,15 +89,16 @@ fun meetingAsMarkdown(meeting: Meeting, includeTranscript: Boolean): String =
         }
     }
 
-/** Abre a folha de compartilhamento do Android (Slack, Notion, e-mail, WhatsApp...). */
-fun shareText(context: Context, subject: String, text: String) {
-    val send =
-        Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, subject)
-            putExtra(Intent.EXTRA_TEXT, text)
-        }
-    context.startActivity(Intent.createChooser(send, "Compartilhar notas"))
+/** Envia as notas. Para o Lyst vão só os próximos passos, que são o que vira item de lista. */
+@Composable
+fun SendNotes(meeting: Meeting, includeTranscript: Boolean, onDismiss: () -> Unit) {
+    val text = meetingAsMarkdown(meeting, includeTranscript)
+    SendTo(
+        text,
+        subject = meeting.title,
+        textFor = { if (it == FamilyApp.LYST) NextSteps.find(meeting.enhancedNotes.ifBlank { meeting.myNotes }) else text },
+        onDismiss = onDismiss,
+    )
 }
 
 fun copyText(context: Context, text: String) {
