@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.11.0] - 2026-12-24
+
+### Alterado
+- Novo símbolo do widget: `circle-dot`. Fica cheio enquanto grava, e o toque abre a nota em andamento.
+
 ## [0.10.0] - 2026-12-24
 
 ### Adicionado
