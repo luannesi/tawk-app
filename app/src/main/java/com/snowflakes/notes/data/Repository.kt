@@ -2,6 +2,7 @@ package com.snowflakes.notes.data
 
 import com.snowflakes.notes.ai.ClaudeService
 import com.snowflakes.notes.ai.Prompts
+import com.snowflakes.notes.copy.NoteFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +61,20 @@ class Repository(
     suspend fun markStarted(id: Long) = db.meetings().markStarted(id, System.currentTimeMillis())
 
     suspend fun markEnded(id: Long) = db.meetings().markEnded(id, System.currentTimeMillis())
+
+    /** Inclui as notas que ainda não existem aqui, com as pastas delas. Devolve quantas entraram. */
+    suspend fun addMissing(notes: List<NoteFile.Note>): Int {
+        val known = meetings.first().map { it.createdAt }.toMutableSet()
+        val byName = folders.first().associate { it.name to it.id }.toMutableMap()
+        var added = 0
+        for (n in notes) {
+            if (!known.add(n.meeting.createdAt)) continue
+            val folder = n.folder.takeIf { it.isNotEmpty() }?.let { name -> byName[name] ?: createFolder(name).also { byName[name] = it } }
+            createMeeting(n.meeting.copy(folderId = folder))
+            added++
+        }
+        return added
+    }
 
     suspend fun deleteMeeting(meeting: Meeting) = db.meetings().delete(meeting)
 

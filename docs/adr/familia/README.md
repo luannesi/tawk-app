@@ -18,6 +18,7 @@ Valem para Klip, Nyte, Lyst, Tawk e Skan. Pasta igual em todos os repositórios 
 | 0012 | [Especificações em repositório próprio e nomes de arquivos](0012-especificacoes-e-nomes.md) | Aceito |
 | 0013 | [Widgets](0013-estados-dos-widgets.md) | Aceito |
 | 0014 | [Enviar de um app para outro](0014-enviar-entre-apps.md) | Aceito |
+| 0015 | [Cópia no GitHub](0015-copia-no-github.md) | Aceito |
 
 ## Modelo
 

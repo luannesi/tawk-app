@@ -34,6 +34,7 @@ import br.luan.familia.SettingsPage
 import br.luan.familia.Space
 import br.luan.familia.SwitchRow
 import br.luan.familia.ThemeSection
+import br.luan.familia.summary
 import com.snowflakes.notes.app
 import com.snowflakes.notes.calendar.MeetingReminder
 import com.snowflakes.notes.data.summary
@@ -45,7 +46,7 @@ private val languages =
 /** Cada escolha é salva na hora. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit, openCopy: () -> Unit) {
     val app = LocalContext.current.app
     val store = app.repository.settings
     // Grava mesmo que a pessoa volte logo depois do toque.
@@ -129,10 +130,18 @@ fun SettingsScreen(onBack: () -> Unit, openTemplates: () -> Unit) {
             ActionRow("Modelos de nota", openTemplates, summary = "Como a IA organiza cada tipo de reunião", icon = AppIcons.FileText)
         }
 
+        val copy by app.noteCopy.copy.state
+            .collectAsState()
+        // Uma cópia já ligada continua à vista em qualquer modo.
+        if (!settings.mode.isUltra || copy.connected) {
+            SectionLabel("Cópia de segurança")
+            ActionRow("Cópia no GitHub", openCopy, summary = copy.summary, icon = AppIcons.Cloud)
+        }
+
         SectionLabel("Privacidade")
         SettingsNote(
             "O áudio nunca é gravado em arquivo: só o texto fica salvo, no próprio aparelho. " +
-                "Notas e transcrições só saem do celular quando você pede notas com IA, usa o chat ou compartilha.",
+                "Notas e transcrições só saem do celular quando você pede notas com IA, usa o chat, compartilha ou liga a cópia no GitHub.",
         )
     }
 }

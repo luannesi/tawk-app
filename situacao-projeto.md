@@ -4,7 +4,7 @@ Atualizado em 24/12/2026. Todo pull request atualiza este arquivo.
 
 | | |
 |---|---|
-| Versão no código | 0.11.0 |
+| Versão no código | 0.12.1 |
 | Situação | Versões anteriores na `main`; esta em revisão |
 
 ## Pendências
@@ -12,7 +12,7 @@ Atualizado em 24/12/2026. Todo pull request atualiza este arquivo.
 - [ ] Testar Enviar para o Lyst e receber texto
 - [ ] Tornar a `main` a branch padrão no GitHub (Settings › General)
 - [ ] Criar a chave fixa e os secrets (docs/assinatura-apk.md)
-- [ ] Testar a 0.11.0 no celular: transcrição, envio para o app Claude e os três modos
+- [ ] Testar a 0.12.1 no celular: transcrição, envio para o app Claude e os três modos
 
 ## Decisões
 

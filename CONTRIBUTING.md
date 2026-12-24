@@ -18,6 +18,8 @@ Minúsculas, sem acento, 2 a 5 palavras separadas por hífen: `assinatura-apk.md
 
 ## Commits
 
+O autor do commit é o Luan (`Luan Nesi <10261330+luannesi@users.noreply.github.com>`), e o Claude entra como coautor, na última linha da mensagem: `Co-Authored-By: Claude <noreply@anthropic.com>`.
+
 [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), em português, um assunto por commit:
 `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `build:`, `ci:`, `chore:`.
 

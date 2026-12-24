@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.test.platform.app.InstrumentationRegistry
@@ -130,6 +131,11 @@ class ScreensTest {
         waitText("Modo de uso")
         assertEquals(0, count("Notas com IA"))
         shot("4_ajustes")
+        compose.onNodeWithText("Cópia no GitHub").performScrollTo().performClick()
+        waitText("3. Preencher aqui")
+        shot("10_copia")
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        waitText("Modo de uso")
         compose.onNodeWithText(AppMode.ULTRA.label).performClick()
         compose.onNodeWithContentDescription("Voltar").performClick()
         waitText("Última nota")
