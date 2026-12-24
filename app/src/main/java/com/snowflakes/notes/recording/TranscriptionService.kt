@@ -2,6 +2,7 @@ package com.snowflakes.notes.recording
 
 import android.annotation.SuppressLint
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -30,15 +31,13 @@ import com.snowflakes.notes.MainActivity
 import com.snowflakes.notes.R
 import com.snowflakes.notes.SnowflakesApp
 import com.snowflakes.notes.app
+import com.snowflakes.notes.data.Moments
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.io.OutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 data class RecordingState(
     val meetingId: Long? = null,
@@ -65,6 +64,14 @@ object RecordingManager {
         ContextCompat.startForegroundService(context, intent)
     }
 
+    /** Marca o que está sendo dito agora como importante. */
+    fun mark(context: Context) {
+        if (!state.value.isRecording) return
+        context.startService(
+            Intent(context, TranscriptionService::class.java).setAction(TranscriptionService.ACTION_MARK),
+        )
+    }
+
     fun stop(context: Context) {
         context.startService(
             Intent(context, TranscriptionService::class.java).setAction(TranscriptionService.ACTION_STOP),
@@ -88,7 +95,7 @@ class TranscriptionService : Service() {
     private var language: String = "pt-BR"
 
     @Volatile private var running = false
-    private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+    private var marks = 0
 
     // Modo contínuo (Android 13+)
     @Volatile private var continuousMode = false
@@ -108,6 +115,10 @@ class TranscriptionService : Service() {
             stopEverything()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_MARK) {
+            if (running) mark() else stopSelf()
+            return START_NOT_STICKY
+        }
         val id = intent?.getLongExtra(EXTRA_MEETING_ID, -1L) ?: -1L
         if (id < 0) {
             stopSelf()
@@ -120,6 +131,7 @@ class TranscriptionService : Service() {
             app.appScope.launch { app.repository.markEnded(previous) }
         }
         meetingId = id
+        marks = 0
         language = intent?.getStringExtra(EXTRA_LANGUAGE) ?: "pt-BR"
 
         val type =
@@ -144,10 +156,18 @@ class TranscriptionService : Service() {
         return START_NOT_STICKY
     }
 
+    private fun mark() {
+        val id = meetingId
+        val line = Moments.line()
+        app.appScope.launch { app.repository.appendTranscript(id, line) }
+        marks++
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification())
+    }
+
     private fun saveSegment(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
-        val segment = "[${timeFormat.format(Date())}] $clean\n"
+        val segment = "[${Moments.stamp()}] $clean\n"
         val id = meetingId
         app.appScope.launch { app.repository.appendTranscript(id, segment) }
     }
@@ -447,13 +467,28 @@ class TranscriptionService : Service() {
                 Intent(this, TranscriptionService::class.java).setAction(ACTION_STOP),
                 PendingIntent.FLAG_IMMUTABLE,
             )
+        val mark =
+            PendingIntent.getService(
+                this,
+                2,
+                Intent(this, TranscriptionService::class.java).setAction(ACTION_MARK),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val text =
+            when (marks) {
+                0 -> "Toque em Parar quando terminar. O áudio não é guardado."
+                1 -> "1 momento importante marcado."
+                else -> "$marks momentos importantes marcados."
+            }
         return NotificationCompat
             .Builder(this, SnowflakesApp.RECORDING_CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle("Transcrevendo a reunião")
-            .setContentText("Toque em Parar quando terminar. O áudio não é guardado.")
+            .setContentText(text)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .setContentIntent(open)
+            .addAction(0, "Marcar momento", mark)
             .addAction(0, "Parar", stop)
             .build()
     }
@@ -493,6 +528,7 @@ class TranscriptionService : Service() {
     companion object {
         const val EXTRA_MEETING_ID = "meeting_id"
         const val EXTRA_LANGUAGE = "language"
+        const val ACTION_MARK = "com.snowflakes.notes.MARK"
         const val ACTION_STOP = "com.snowflakes.notes.STOP"
         private const val NOTIFICATION_ID = 42
         private const val SAMPLE_RATE = 16000

@@ -18,6 +18,8 @@ import androidx.compose.ui.test.printToString
 import br.luan.familia.AppMode
 import br.luan.familia.ThemeMode
 import com.snowflakes.notes.data.Meeting
+import com.snowflakes.notes.recording.RecordingManager
+import com.snowflakes.notes.recording.RecordingState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -50,7 +52,7 @@ class ScreensTest {
 
     private fun addMeeting() =
         runBlocking {
-            app.repository.createMeeting(Meeting(title = "Planejamento", myNotes = "Revisar o prazo", transcript = "o prazo é sexta"))
+            app.repository.createMeeting(Meeting(title = "Planejamento", myNotes = "Revisar o prazo", transcript = TRANSCRIPT))
         }
 
     // Um teste só: o banco e as configurações ficam em memória entre os testes.
@@ -66,12 +68,21 @@ class ScreensTest {
         waitText("Transcrição")
         assertEquals(0, count("Chat"))
         shot("6_nota_minimal")
+
+        // Durante a gravação aparece o botão de marcar, e a transcrição destaca o momento.
+        RecordingManager.set(RecordingState(meetingId = 1, partial = "e a revisão fica com"))
+        waitFor("marcar") { described("Marcar momento importante (1 até agora)") == 1 }
+        compose.onNodeWithText("Transcrição").performClick()
+        waitText("e a revisão fica com")
+        shot("7_gravando_com_momento")
+        RecordingManager.set(RecordingState())
+        waitText("Transcrever")
         compose.onNodeWithContentDescription("Voltar").performClick()
         waitText("Hoje")
 
         // A busca é na própria tela, dentro das notas também.
         compose.onNode(hasSetTextAction()).performTextInput("sexta")
-        waitText("o prazo é sexta")
+        waitFor("trecho achado") { compose.onAllNodesWithText("o prazo é sexta", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Limpar a busca").performClick()
         waitText("Hoje")
 
@@ -94,6 +105,12 @@ class ScreensTest {
         compose.onNodeWithContentDescription("Ajustes").performClick()
         waitText("Notas com IA")
         shot("5_ajustes_pro_escuro")
+    }
+
+    private companion object {
+        const val TRANSCRIPT =
+            "[10:00:00] bom dia a todos\n[10:04:35] o orçamento foi aprovado\n[10:05:00] Momento importante\n" +
+                "[10:05:08] o prazo é sexta\n[10:05:20] outro assunto\n"
     }
 
     private fun described(text: String) = compose.onAllNodesWithContentDescription(text).fetchSemanticsNodes().size

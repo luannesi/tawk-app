@@ -108,6 +108,13 @@ object AppIcons {
         )
     }
 
+    /** Momento importante. */
+    val Flag: ImageVector by lazy {
+        line(
+            "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+        )
+    }
+
     /** Churrasco. */
     val Flame: ImageVector by lazy { line("M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4") }
 
@@ -252,6 +259,11 @@ object AppIcons {
         )
     }
 
+    /** Texto de uma imagem. */
+    val ScanText: ImageVector by lazy {
+        line("M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2 M7 8h8 M7 12h10 M7 16h6")
+    }
+
     /** Buscar. */
     val Search: ImageVector by lazy { line("M0 0m21 21-4.34-4.34 M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z") }
 
@@ -307,7 +319,7 @@ object AppIcons {
         )
     }
 
-    /** Etiqueta. */
+    /** Etiquetas. */
     val Tag: ImageVector by lazy {
         line(
             "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z M7 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0Z",

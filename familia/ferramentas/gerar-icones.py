@@ -21,7 +21,7 @@ ICONES = {
     "refresh-cw": "sincronizar", "search": "buscar", "send": "enviar", "settings": "ajustes",
     "share-2": "compartilhar", "star": "favorito", "tag": "etiqueta", "trash-2": "excluir",
     "triangle-alert": "atenção", "undo-2": "desfazer", "x": "fechar ou remover", "folder": "pasta",
-    "history": "recentes", "timer": "desligar sozinho", "cloud": "nuvem", "arrow-up-down": "ordenar", "eraser": "limpar",
+    "history": "recentes", "timer": "desligar sozinho", "tag": "etiquetas", "scan-text": "texto de uma imagem", "flag": "momento importante", "cloud": "nuvem", "arrow-up-down": "ordenar", "eraser": "limpar",
     # Conteúdo
     "image": "imagem", "text": "texto", "mic": "voz", "square": "parar", "sparkles": "IA",
     "calendar": "calendário", "users": "participantes", "file-text": "documento ou PDF",

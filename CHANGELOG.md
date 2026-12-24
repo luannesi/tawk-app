@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.0] - 2026-12-24
+
+### Adicionado
+- **Marcar momento importante** durante a gravação, no app e na notificação. A transcrição destaca o toque e o que foi dito em volta.
+- O pedido de notas à IA dá prioridade aos momentos marcados.
+
 ## [0.8.0] - 2026-12-23
 
 ### Adicionado

@@ -48,6 +48,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import br.luan.familia.AppDialog
@@ -66,6 +70,7 @@ import br.luan.familia.ThinDivider
 import com.snowflakes.notes.app
 import com.snowflakes.notes.data.ChatScope
 import com.snowflakes.notes.data.Meeting
+import com.snowflakes.notes.data.Moments
 import com.snowflakes.notes.recording.RecordingManager
 import com.snowflakes.notes.ui.components.ChatPanel
 import com.snowflakes.notes.ui.components.MarkdownText
@@ -230,6 +235,8 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit, startRecording: Boolean =
                 recording = isThisRecording,
                 otherRecording = recording.isRecording && !isThisRecording,
                 partial = if (isThisRecording) recording.partial else "",
+                marks = remember(meeting?.transcript) { Moments.count(meeting?.transcript.orEmpty()) },
+                onMark = { RecordingManager.mark(context) },
                 onToggle = { toggleRecording() },
             )
         },
@@ -341,7 +348,14 @@ fun MeetingScreen(meetingId: Long, onBack: () -> Unit, startRecording: Boolean =
 
 /** Barra de baixo: o que está sendo ouvido e o botão de transcrever ou parar. */
 @Composable
-private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: String, onToggle: () -> Unit) {
+internal fun RecordingBar(
+    recording: Boolean,
+    otherRecording: Boolean,
+    partial: String,
+    marks: Int,
+    onMark: () -> Unit,
+    onToggle: () -> Unit,
+) {
     Column(Modifier.background(Familia.tokens.bg)) {
         ThinDivider()
         Row(
@@ -365,6 +379,11 @@ private fun RecordingBar(recording: Boolean, otherRecording: Boolean, partial: S
                 modifier = Modifier.weight(1f).padding(end = Space.m),
             )
             if (recording) {
+                IconAction(
+                    AppIcons.Flag,
+                    if (marks == 0) "Marcar momento importante" else "Marcar momento importante ($marks até agora)",
+                    onMark,
+                )
                 SecondaryButton("Parar", onToggle, icon = AppIcons.Square)
             } else {
                 PrimaryButton("Transcrever", onToggle, icon = AppIcons.Mic)
@@ -563,6 +582,28 @@ private fun transparentFieldColors() =
         unfocusedIndicatorColor = Color.Transparent,
     )
 
+/** A transcrição, com os momentos marcados em destaque e, em volta deles, o que foi dito em negrito. */
+@Composable
+private fun Transcript(transcript: String) {
+    val accent = Familia.tokens.accent
+    val text =
+        remember(transcript, accent) {
+            buildAnnotatedString {
+                Moments.lines(transcript).forEachIndexed { i, line ->
+                    if (i > 0) append('\n')
+                    val style =
+                        when {
+                            line.mark -> SpanStyle(color = accent, fontWeight = FontWeight.Medium)
+                            line.near -> SpanStyle(fontWeight = FontWeight.Medium)
+                            else -> SpanStyle()
+                        }
+                    withStyle(style) { append(line.text) }
+                }
+            }
+        }
+    Text(text, style = MaterialTheme.typography.bodyLarge)
+}
+
 @Composable
 private fun TranscriptTab(meeting: Meeting, partial: String) {
     val scroll = rememberScrollState()
@@ -577,7 +618,7 @@ private fun TranscriptTab(meeting: Meeting, partial: String) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            SelectionContainer { Text(meeting.transcript, style = MaterialTheme.typography.bodyLarge) }
+            SelectionContainer { Transcript(meeting.transcript) }
             if (partial.isNotBlank()) {
                 Text(partial, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
             }

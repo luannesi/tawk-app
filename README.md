@@ -5,6 +5,7 @@ Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
 ## O que faz
 
 - **Transcrição no aparelho**: transcreve pelo microfone com o reconhecimento de voz do Android, sem bot na chamada. O áudio nunca é gravado em arquivo, só o texto.
+- **Momentos importantes**: um toque durante a gravação, no app ou na notificação, marca o que está sendo dito. A transcrição destaca e a IA dá prioridade.
 - **Notas com IA**: você escreve notas soltas durante a reunião e o Claude junta tudo com a transcrição em notas organizadas (resumo, decisões, próximos passos com responsáveis).
 - **Modelos de nota**: Geral, 1:1, Vendas/Discovery, Entrevista e Standup, editáveis, além dos seus.
 - **Chat**: pergunte sobre uma reunião, sobre uma pasta inteira ou sobre todas as reuniões.
