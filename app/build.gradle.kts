@@ -21,25 +21,19 @@ android {
         applicationId = "com.snowflakes.notes"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.12.3"
+        versionCode = 17
+        versionName = "0.12.4"
     }
 
-    // Chave fixa das versões publicadas, vinda do ambiente (docs/assinatura-apk.md).
+    // Signing key of the published builds, from the environment (docs/apk-signing.md).
     val storeFromEnv = System.getenv("SIGNING_STORE_FILE")
     signingConfigs {
-        create("teste") {
-            storeFile = rootProject.file("familia/chave-de-teste/chave-teste.jks")
-            storePassword = "***"
-            keyAlias = "t"
-            keyPassword = "***"
-        }
         if (storeFromEnv != null) {
             create("release") {
                 storeFile = file(storeFromEnv)
                 storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+                keyAlias = "t"
+                keyPassword = System.getenv("SIGNING_STORE_PASSWORD")
             }
         }
     }
@@ -51,11 +45,11 @@ android {
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        // Igual à publicada, mas instala ao lado dela, com identificador e chave de teste (docs/adr/familia/0008).
+        // The build published in releases. The suffix is historical and never changes (docs/adr/family/0016).
         create("previa") {
             initWith(getByName("release"))
             applicationIdSuffix = ".teste"
-            signingConfig = signingConfigs.getByName("teste")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
     }

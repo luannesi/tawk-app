@@ -1,0 +1,124 @@
+name: CI
+
+# Identical in every app of the family. The app name comes from .github/dados-app.env.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      signed: ${{ steps.build.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read app data
+        run: cat .github/dados-app.env >> "$GITHUB_ENV"
+      - name: Check the shared base
+        run: ferramentas/base-familia.sh conferir
+      - name: Check file names
+        run: python3 ferramentas/conferir-nomes.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Code style
+        run: ./gradlew ktlintCheck
+      - name: Tests
+        run: ./gradlew testDebugUnitTest $TESTES_JVM
+      - name: Android Lint
+        run: ./gradlew :app:lintDebug
+      # Without the secrets (forks), the APK is signed with the debug key and never published.
+      - name: Build the APK
+        id: build
+        env:
+          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            export SIGNING_STORE_FILE="$RUNNER_TEMP/key.jks"
+            printf '%s' "$KEYSTORE" | base64 -d > "$SIGNING_STORE_FILE"
+            trap 'rm -f "$SIGNING_STORE_FILE"' EXIT
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No signing key: the APK is not published. See docs/apk-signing.md."
+          fi
+          ./gradlew :app:assemblePrevia --no-configuration-cache
+      - name: Collect the output
+        if: always()
+        run: |
+          mkdir -p saida
+          cp app/build/outputs/apk/previa/*.apk "saida/$APP.apk" || true
+          (cd app/build/screenshots && zip -qr "$GITHUB_WORKSPACE/saida/screenshots.zip" .) || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build
+          if-no-files-found: ignore
+          path: |
+            saida/
+            **/build/reports/tests/
+            **/build/reports/lint-results-*.html
+
+  # Keeps the build of the latest pull request in Releases › teste, to install straight from the phone.
+  preview:
+    name: Test build
+    if: github.event_name == 'pull_request' && needs.verify.outputs.signed == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: baixado
+      - name: Update the test pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          . .github/dados-app.env
+          mv "baixado/saida/$APP.apk" "baixado/saida/$APP-teste.apk"
+          gh release view teste >/dev/null 2>&1 ||
+            gh release create teste --prerelease --title "Test build" --target "$BASE_SHA" \
+              --notes "Built by CI from the most recent pull request. It may be unstable: for regular use, download the latest release."
+          gh release upload teste "baixado/saida/$APP-teste.apk" baixado/saida/screenshots.zip --clobber
+
+  # Publishes each new version merged into main. Does nothing if the version already has a release.
+  publish:
+    name: Publish release
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.verify.outputs.signed == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: baixado
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . .github/dados-app.env
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          if gh release view "v$version" >/dev/null 2>&1; then echo "v$version is already published"; exit 0; fi
+          awk -v v="$version" 'index($0, "## [" v "]") == 1 {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md > notes.md
+          printf '\n---\nDownload `%s.apk` below, open it on Android, and allow installing from this source. Interface in Brazilian Portuguese.\n' "$APP" >> notes.md
+          gh release create "v$version" "baixado/saida/$APP.apk" --latest --target "$GITHUB_SHA" --title "$NOME $version" --notes-file notes.md

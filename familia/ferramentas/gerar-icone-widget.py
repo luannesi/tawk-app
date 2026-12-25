@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera o desenho de um widget de um toque (docs/adr/familia/0013).
+"""Gera o desenho de um widget de um toque (docs/adr/family/0013).
 
 Uso: python3 familia/ferramentas/gerar-icone-widget.py package/icons/camera.svg app/src/main/res/drawable/widget_scan.xml
 

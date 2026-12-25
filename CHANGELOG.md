@@ -1,99 +1,105 @@
 # Changelog
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
+Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [semantic versioning](https://semver.org/).
+
+## [0.12.4] - 2026-12-25
+
+### Changed
+- First version published in the public repository. The APK installs over the previous one and keeps your data.
+- Documentation in American English.
 
 ## [0.12.3] - 2026-12-25
 
-### Alterado
-- O nome do app não tem mais "teste".
+### Changed
+- The app name no longer includes "teste" (test).
 
 ## [0.12.2] - 2026-12-24
 
-### Alterado
-- Durante a gravação, o toque no widget para e salva a nota, sem abrir o app.
+### Changed
+- While recording, tapping the widget stops and saves the note, without opening the app.
 
-### Corrigido
-- A frase que ainda estava sendo dita ao parar a gravação não se perde mais.
+### Fixed
+- The sentence still being spoken when recording stops is no longer lost.
 
 ## [0.12.1] - 2026-12-24
 
-### Alterado
-- Nome sugerido para o repositório de dados: `tawk-data`.
+### Changed
+- Suggested name for the data repository: `tawk-data`.
 
 ## [0.12.0] - 2026-12-24
 
-### Adicionado
-- **Cópia no GitHub**, desligada por padrão: cada nota vira um arquivo em um repositório privado seu, atualizado a cada mudança.
-- Restaurar as notas do repositório em um celular novo.
+### Added
+- **GitHub backup**, off by default: each note becomes a file in your own private repository, updated on every change.
+- Restore notes from the repository on a new phone.
 
 ## [0.11.0] - 2026-12-24
 
-### Alterado
-- Novo símbolo do widget: `circle-dot`. Fica cheio enquanto grava, e o toque abre a nota em andamento.
+### Changed
+- New widget symbol: `circle-dot`. It is filled while recording, and tapping it opens the note in progress.
 
 ## [0.10.0] - 2026-12-24
 
-### Adicionado
-- **Enviar para:** compartilhar mostra primeiro os apps da família instalados. Para o Lyst vão só os próximos passos.
-- Texto mandado por outro app vira uma nota nova.
+### Added
+- **Send to:** sharing shows the installed family apps first. Only the next steps go to Lyst.
+- Text sent by another app becomes a new note.
 
 ## [0.9.0] - 2026-12-24
 
-### Adicionado
-- **Marcar momento importante** durante a gravação, no app e na notificação. A transcrição destaca o toque e o que foi dito em volta.
-- O pedido de notas à IA dá prioridade aos momentos marcados.
+### Added
+- **Mark an important moment** while recording, in the app and the notification. The transcript highlights the mark and what was said around it.
+- The request for AI notes prioritizes the marked moments.
 
 ## [0.8.0] - 2026-12-23
 
-### Adicionado
-- Na hora de cada reunião do calendário, um aviso pergunta se é para gravar. Tocar em **Gravar** abre a nota da reunião e já começa a transcrever. Liga e desliga em Ajustes.
-- Widget **Gravar reunião**: um toque e a transcrição começa.
-- A busca fica na tela inicial e mostra o trecho em que a palavra aparece.
-- Pro: pastas funcionam como filtro.
+### Added
+- At the time of each calendar meeting, a prompt asks whether to record. Tapping **Gravar** (Record) opens the meeting note and starts transcribing. It can be turned on or off in Settings.
+- **Gravar reunião** (Record meeting) widget: one tap and transcription starts.
+- Search is on the home screen and shows the excerpt where the word appears.
+- Pro: folders work as filters.
 
-### Alterado
-- A tela inicial tem o mesmo desenho em todos os apps da família: busca no topo, lista no meio e dois botões no fim ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
-- Notas agrupadas por dia.
+### Changed
+- The home screen has the same layout in every app of the family: search at the top, list in the middle, and two buttons at the bottom ([ADR 0004](docs/adr/family/0004-three-usage-modes.md)).
+- Notes grouped by day.
 
-### Corrigido
-- Trocar de modo e voltar logo em seguida não perde mais a escolha.
-- Uma reunião que se repete toda semana ganha uma nota por dia, em vez de reabrir a da semana anterior.
+### Fixed
+- Switching modes and going back right away no longer loses the choice.
+- A weekly recurring meeting gets one note per day instead of reopening the previous week's.
 
 ## [0.7.0] - 2026-12-23
 
-### Alterado
-- Modos com nomes novos: **Zen**, **Minimal** e **Pro**. Cada um tem agora uma estrutura própria, igual em todos os apps da família ([ADR 0004](docs/adr/familia/0004-tres-modos-de-uso.md)).
-- Zen: a última nota em foco e um botão que já começa a transcrever.
-- Minimal e Pro: busca no topo da lista, e "Gravar" e "Nova nota" no fim da tela.
-- Pro: pastas em uma linha abaixo da busca, e perguntar às reuniões vira um ícone no topo.
-- Arquivos do repositório renomeados pelo guia de nomenclatura, com conferência na CI ([ADR 0012](docs/adr/familia/0012-especificacoes-e-nomes.md)).
+### Changed
+- New mode names: **Zen**, **Minimal**, and **Pro**. Each now has its own layout, identical across the family ([ADR 0004](docs/adr/family/0004-three-usage-modes.md)).
+- Zen: the latest note in focus and a button that starts transcribing right away.
+- Minimal and Pro: search at the top of the list, and Record and New note at the bottom of the screen.
+- Pro: folders in a row below the search, and asking the meetings becomes an icon in the top bar.
+- Repository files renamed under the naming guide and checked in CI ([ADR 0012](docs/adr/family/0012-specs-and-file-names.md)).
 
 ## [0.6.0] - 2026-12-23
 
-### Adicionado
-- Modo **Ultra minimalista**: um toque no microfone já começa a transcrever, e o texto fica pronto para compartilhar.
-- Escolha de tema: sistema, claro ou escuro.
+### Added
+- **Ultra minimalist** mode: one tap on the microphone starts transcribing, and the text is ready to share.
+- Theme choice: system, light, or dark.
 
-### Alterado
-- Novo ícone: as ondas de áudio do Lucide, em uma só cor, no padrão novo da família.
-- Mesma base dos outros apps da família: tema, componentes, ícones Lucide em linha e tela **Ajustes** ([ADRs](docs/adr/familia/README.md)).
-- O modo Completo agora se chama **Avançado**. Quem já o usava continua nele.
-- "Configurações" passa a ser **Ajustes** e salva cada escolha na hora, sem botão Salvar.
-- As abas da nota viraram filtros, no mesmo desenho dos outros apps, e "templates" passam a se chamar modelos de nota.
+### Changed
+- New icon: the Lucide audio waves in a single color, following the family's new standard.
+- Same base as the family's other apps: theme, components, outlined Lucide icons, and the **Ajustes** (Settings) screen ([ADRs](docs/adr/family/README.md)).
+- Complete mode is now called **Advanced**. Existing users remain in it.
+- Settings save each choice immediately, without a Save button.
+- The note tabs became filters, with the same design as the other apps, and "templates" are now called note models in the interface.
 
 ## [0.5.0] - 2026-12-22
 
-### Adicionado
-- Modos **Minimalista** e **Completo**, em Configurações. Instalação nova começa no Minimalista; quem atualiza continua no Completo.
-- Minimalista: lista de notas, transcrição e envio para o app Claude com o template Geral, sem calendário, pastas, chat ou chave da API.
-- Primeiros testes automáticos: prompts, compartilhamento e telas.
+### Added
+- **Minimalist** and **Complete** modes, in Settings. New installs start in Minimalist; existing users stay in Complete.
+- Minimalist: note list, transcription, and sending to the Claude app with the General template, without calendar, folders, chat, or API key.
+- First automated tests: prompts, sharing, and screens.
 
-### Alterado
-- Novo ícone: a letra "T" em traço claro com a linha cinza da família no meio, com versão de uma cor para ícones temáticos.
-- O app passa a se chamar **Tawk** (antes, Snowflakes). O identificador interno não muda.
-- O APK para instalar passa a sair em "Publicar versão", assinado com a chave fixa, e não mais a cada envio de código.
-- Estrutura do repositório igual à dos outros apps da família.
+### Changed
+- New icon: the letter "T" in a light stroke with the family's gray line in the middle, with a monochrome version for themed icons.
+- The app is now called **Tawk** (formerly Snowflakes). The internal identifier does not change.
+- The installable APK is now produced by a publishing workflow, signed with the fixed key, instead of on every push.
+- Repository structure identical to the family's other apps.
 
 ## [0.4.1] - 2026-12-22
 
-Versão anterior à padronização. O histórico está nos releases build-3 a build-7.
+Version prior to standardization.

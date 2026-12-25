@@ -41,7 +41,7 @@ data class CopyState(
 }
 
 /**
- * Cópia dos dados de um app em um repositório privado do GitHub (docs/adr/familia/0015). Vai só do celular para o
+ * Cópia dos dados de um app em um repositório privado do GitHub (docs/adr/family/0015). Vai só do celular para o
  * repositório: envia o que mudou e tira o que foi excluído. Desligada até a pessoa configurar.
  */
 class RepoCopy(

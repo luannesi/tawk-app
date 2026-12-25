@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Base comum da família de apps. A pasta é idêntica em todos os repositórios (docs/adr/familia/0003).
+// Base comum da família de apps. A pasta é idêntica em todos os repositórios (docs/adr/family/0003).
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose)

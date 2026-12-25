@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 /**
- * Únicos ícones de interface da família: Lucide em linha, traço 1,5 (docs/adr/familia/0005).
+ * Únicos ícones de interface da família: Lucide em linha, traço 1,5 (docs/adr/family/0005).
  * Arquivo gerado por familia/ferramentas/gerar-icones.py. Não edite à mão.
  */
 object AppIcons {

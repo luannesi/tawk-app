@@ -40,7 +40,7 @@ import java.util.Date
 import java.util.Locale
 
 /*
- * O esqueleto da tela inicial em cada modo, igual em todos os apps (docs/adr/familia/0004):
+ * O esqueleto da tela inicial em cada modo, igual em todos os apps (docs/adr/family/0004):
  *
  * Zen      ZenHome: só a engrenagem no topo, uma coisa em foco no meio e a ação principal no fim.
  *          O link abre a lista em uma ListPage.

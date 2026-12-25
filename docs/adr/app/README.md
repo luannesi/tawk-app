@@ -1,10 +1,10 @@
-# Decisões do Tawk
+# Tawk decisions
 
-Só deste app. As que valem para todos estão em [docs/adr/familia](../familia/README.md).
+For this app only. Decisions that apply to every app are in [docs/adr/family](../family/README.md).
 
-| Nº | Decisão | Situação |
+| No. | Decision | Status |
 |---|---|---|
-| 0001 | [Transcrição no aparelho, sem guardar o áudio](0001-transcricao-no-aparelho.md) | Aceito |
-| 0002 | [IA pelo app Claude, com chave da API opcional](0002-ia-pelo-app-claude.md) | Aceito |
-| 0003 | [Momentos importantes na transcrição](0003-momentos-importantes.md) | Aceito |
-| 0004 | [Cópia das notas no GitHub](0004-copia-das-notas.md) | Aceito |
+| 0001 | [On-device transcription, without storing audio](0001-on-device-transcription.md) | Accepted |
+| 0002 | [AI through the Claude app, with an optional API key](0002-ai-via-claude-app.md) | Accepted |
+| 0003 | [Important moments in the transcript](0003-important-moments.md) | Accepted |
+| 0004 | [Backup of notes to GitHub](0004-note-backup.md) | Accepted |

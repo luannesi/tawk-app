@@ -1,4 +1,4 @@
-# Versões comuns à família de apps: atualize em todos os repositórios juntos (docs/adr/familia/0002).
+# Versões comuns à família de apps: atualize em todos os repositórios juntos (docs/adr/family/0002).
 [versions]
 # Build
 androidGradlePlugin = "9.5.3"

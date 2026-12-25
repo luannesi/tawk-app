@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera AppIcons.kt a partir do Lucide (https://lucide.dev, licença ISC; veja licencas-terceiros.md).
+"""Gera AppIcons.kt a partir do Lucide (https://lucide.dev, licença ISC; veja third-party-licenses.md).
 
 Uso:
     npm pack lucide-static && tar xzf lucide-static-*.tgz
@@ -98,7 +98,7 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 /**
- * Únicos ícones de interface da família: Lucide em linha, traço 1,5 (docs/adr/familia/0005).
+ * Únicos ícones de interface da família: Lucide em linha, traço 1,5 (docs/adr/family/0005).
  * Arquivo gerado por familia/ferramentas/gerar-icones.py. Não edite à mão.
  */
 object AppIcons {

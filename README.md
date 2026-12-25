@@ -1,73 +1,78 @@
 # Tawk
 
-Bloco de notas para reuniões no Android, com IA, inspirado no Granola.
+Android notepad for meetings, with AI, inspired by Granola. Written in Kotlin and Jetpack Compose.
 
-## O que faz
+**[Download the APK](https://github.com/luannesi/tawk-app/releases/latest/download/tawk.apk)** · [All releases](https://github.com/luannesi/tawk-app/releases)
 
-- **Transcrição no aparelho**: transcreve pelo microfone com o reconhecimento de voz do Android, sem bot na chamada. O áudio nunca é gravado em arquivo, só o texto.
-- **Momentos importantes**: um toque durante a gravação, no app ou na notificação, marca o que está sendo dito. A transcrição destaca e a IA dá prioridade.
-- **Notas com IA**: você escreve notas soltas durante a reunião e o Claude junta tudo com a transcrição em notas organizadas (resumo, decisões, próximos passos com responsáveis).
-- **Modelos de nota**: Geral, 1:1, Vendas/Discovery, Entrevista e Standup, editáveis, além dos seus.
-- **Chat**: pergunte sobre uma reunião, sobre uma pasta inteira ou sobre todas as reuniões.
-- **Recipes**: atalhos prontos (e-mail de follow-up, itens de ação, mensagem para o Slack, feedback de coaching...).
-- **Busca** em títulos, notas, transcrições e participantes.
-- **Pastas** para agrupar por projeto, cliente ou time, com chat da pasta.
-- **Calendário**: mostra as próximas reuniões do calendário do aparelho (Google, Outlook) e cria a nota com título e participantes.
-- **Compartilhar** notas (com ou sem transcrição) para Slack, Notion, e-mail ou qualquer app, ou copiar em Markdown.
+The user interface is in Brazilian Portuguese. Labels are quoted below as they appear in the app, with a translation.
 
-## Modos de uso
+## Features
 
-Instalação nova começa no **Minimal**. A troca fica em Ajustes e não apaga nada.
+- **On-device transcription:** transcribes from the microphone with Android's speech recognition, with no bot in the call. Audio is never written to a file, only the text.
+- **Important moments:** one tap while recording, in the app or the notification, marks what is being said. The transcript highlights it and the AI prioritizes it.
+- **AI notes:** you write loose notes during the meeting, and Claude combines them with the transcript into organized notes (summary, decisions, and next steps with owners).
+- **Note templates:** General, 1:1, Sales/Discovery, Interview, and Standup, all editable, plus your own.
+- **Chat:** ask about one meeting, a whole folder, or every meeting.
+- **Recipes:** ready-made shortcuts (follow-up email, action items, Slack message, coaching feedback, and more).
+- **Search** across titles, notes, transcripts, and participants.
+- **Folders** to group by project, client, or team, with a folder chat.
+- **Calendar:** shows upcoming meetings from the device calendar (Google, Outlook) and creates the note with title and participants.
+- **Share** notes (with or without the transcript) to Slack, Notion, email, or any app, or copy them as Markdown.
+- **GitHub backup**, off by default: each note becomes a file in your own private repository.
+
+## Usage modes
+
+New installs start in **Minimal**. Switch modes in **Ajustes** (Settings); switching erases nothing.
 
 | | Zen | Minimal | Pro |
 |---|---|---|---|
-| Tela inicial | A última nota | Busca e notas por dia | Mais pastas e próximas reuniões |
-| Botões | Gravar | Nova nota e Gravar | Nova nota e Gravar |
-| No topo | Ajustes | Ajustes | Perguntar às reuniões e Ajustes |
-| Nota | Só o texto transcrito | Notas e transcrição | Mais chat, participantes e pastas |
-| Notas com IA | Não | Pelo app Claude, modelo Geral | Escolha do modelo e chave da API opcional |
+| Home screen | The latest note | Search and notes by day | Plus folders and upcoming meetings |
+| Buttons | Record | New note and Record | New note and Record |
+| Top bar | Settings | Settings | Ask the meetings, and Settings |
+| Note | Only the transcribed text | Notes and transcript | Plus chat, participants, and folders |
+| AI notes | No | Through the Claude app, General template | Choice of template and optional API key |
 
-O widget **Gravar reunião** e o aviso na hora da reunião funcionam em todos os modos. Com a gravação em andamento, o símbolo do widget fica cheio e um toque para. O aviso só pergunta: a transcrição começa quando você toca em Gravar.
+The **Gravar reunião** (Record meeting) widget and the meeting-time prompt work in every mode. While recording, the widget symbol is filled and one tap stops it. The prompt only asks: transcription starts when you tap **Gravar** (Record).
 
-## Instalar
+Recording or transcribing a conversation may require the consent of the people involved. Check the law where you are.
 
-Baixe o APK em *Releases*, abra no Android e permita instalar de fontes desconhecidas.
+## Install
 
-## Como usar
+Download the APK above, open it on Android, and allow installing from this source.
 
-1. Toque em **Nova nota**, depois em **Transcrever**.
-2. Ao final, toque em **Enviar para o Claude**: o app Claude abre com suas notas, a transcrição e o modelo de nota, e usa o seu plano. Copie a resposta e toque em **Colar resposta** para guardar as notas no app.
-3. Opcional, no Pro: com uma chave da API da Anthropic (console.anthropic.com) em **Ajustes**, as notas e o chat são gerados dentro do app.
+## How to use
 
-## Limites conhecidos
+1. Tap **Nova nota** (New note), then **Transcrever** (Transcribe).
+2. When finished, tap **Enviar para o Claude** (Send to Claude): the Claude app opens with your notes, the transcript, and the note template, and uses your plan. Copy the answer and tap **Colar resposta** (Paste answer) to store the notes in the app.
+3. Optionally, in Pro: with an Anthropic API key (console.anthropic.com) in **Ajustes**, notes and chat are generated inside the app.
 
-- O Android não deixa um app capturar o áudio de outras chamadas (Meet, Zoom, Teams). A transcrição usa o microfone: em chamadas, use o viva-voz.
-- No Android 13+, a transcrição é contínua: o app mantém o microfone aberto e passa o áudio direto ao reconhecimento de voz, sem bipes. Em versões mais antigas (ou se o serviço de voz não aceitar esse modo), ela funciona em ciclos e o app silencia os sons de mídia, sistema e notificação enquanto transcreve.
-- A qualidade depende do serviço de voz instalado (normalmente o do Google). Para funcionar offline, baixe o pacote de português em *Configurações do Android › Reconhecimento de voz*.
+## Known limitations
 
-## Tecnologia
+- Android does not let an app capture audio from other calls (Meet, Zoom, Teams). Transcription uses the microphone: during calls, use the speakerphone.
+- On Android 13+, transcription is continuous: the app keeps the microphone open and passes the audio directly to speech recognition, without beeps. On older versions (or if the speech service does not support this), it runs in cycles and the app mutes media, system, and notification sounds while transcribing.
+- Quality depends on the installed speech service (usually Google's). To work offline, download the Portuguese language pack in the Android speech recognition settings.
 
-Kotlin, Jetpack Compose (Material 3), Room, DataStore, Navigation Compose e o SDK oficial `anthropic-java` com o modelo `claude-opus-5-5`.
+## Technology
 
-## Desenvolvimento
+Kotlin, Jetpack Compose (Material 3), Room, DataStore, Navigation Compose, and the official `anthropic-java` SDK with the `claude-opus-5-5` model.
 
-JDK 21 e Android SDK. Kotlin e Jetpack Compose, com a mesma base dos outros apps da família.
+## Development
+
+JDK 21 and the Android SDK, on the same base as the family's other apps.
 
 ```bash
-./gradlew ktlintCheck testDebugUnitTest   # estilo e testes; imagens das telas em app/build/screenshots
-./gradlew :app:assemblePrevia              # versão de teste, que instala ao lado da normal
+./gradlew ktlintCheck testDebugUnitTest   # style and tests; screenshots in app/build/screenshots
+./gradlew :app:assemblePrevia              # optimized build, the one published in releases
 ```
 
-Para testar no celular sem compilar, baixe o APK em *Releases* › **Versão de teste**.
+## Documentation
 
-## Documentação
+- [Family decisions](docs/adr/family/README.md) and [decisions for this app](docs/adr/app/README.md)
+- [CONTRIBUTING.md](CONTRIBUTING.md): workflow, commits, new screens, and shared base
+- [project-status.md](project-status.md): status and open items
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version
+- [docs/apk-signing.md](docs/apk-signing.md): signing key and publishing
 
-- [Decisões da família](docs/adr/familia/README.md) e [decisões deste app](docs/adr/app/README.md)
-- [CONTRIBUTING.md](CONTRIBUTING.md): fluxo, commits, telas novas e base comum
-- [situacao-projeto.md](situacao-projeto.md): situação e pendências
-- [CHANGELOG.md](CHANGELOG.md): o que mudou em cada versão
-- [docs/assinatura-apk.md](docs/assinatura-apk.md): chave de assinatura e publicação
+## Authorship
 
-## Autoria
-
-Luan Nesi, com o Claude (Anthropic) como coautor.
+Luan Nesi, with Claude (Anthropic) as co-author.

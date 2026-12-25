@@ -1,14 +1,14 @@
-## O que muda
+## What changes
 
-## Por quê
+## Why
 
-## Como testar
+## How to test
 
 ## Checklist
 
-- [ ] Testado nos três modos: Zen, Minimal e Pro
-- [ ] Testado nos temas claro e escuro
-- [ ] `CHANGELOG.md` e `situacao-projeto.md` atualizados
-- [ ] ADR incluído, se uma decisão mudou
-- [ ] Base da família igual à dos outros apps (`ferramentas/base-familia.sh conferir`)
-- [ ] Sem segredos no código
+- [ ] Tested in all three modes: Zen, Minimal, and Pro
+- [ ] Tested in light and dark themes
+- [ ] `CHANGELOG.md` and `project-status.md` updated
+- [ ] ADR included, if a decision changed
+- [ ] Shared base identical to the other apps (`ferramentas/base-familia.sh conferir`)
+- [ ] No secrets or personal data in the code

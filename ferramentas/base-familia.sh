@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Mantém a base comum igual em todos os apps da família (docs/adr/familia/0003).
+# Mantém a base comum igual em todos os apps da família (docs/adr/family/0003).
 #   ferramentas/base-familia.sh conferir            falha se a base daqui foi alterada sem atualizar a soma
 #   ferramentas/base-familia.sh somar               grava a soma depois de uma mudança intencional
 #   ferramentas/base-familia.sh copiar ../outro-app leva a base daqui para outro repositório
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BASE=(familia docs/adr/familia ferramentas/base-familia.sh ferramentas/conferir-nomes.py gradle/libs.versions.toml gradle/wrapper .editorconfig .github/workflows CONTRIBUTING.md CLAUDE.md)
+BASE=(familia docs/adr/family ferramentas/base-familia.sh ferramentas/conferir-nomes.py gradle/libs.versions.toml gradle/wrapper .editorconfig .github/workflows CONTRIBUTING.md CLAUDE.md)
 
 arquivos() { find "${BASE[@]}" -type f ! -path '*/build/*' ! -path '*/__pycache__/*' ! -name base-familia.sha256 | LC_ALL=C sort; }
 

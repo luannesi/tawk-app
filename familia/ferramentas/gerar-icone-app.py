@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera o ícone de abertura de um app da família (docs/adr/familia/0011).
+"""Gera o ícone de abertura de um app da família (docs/adr/family/0011).
 
 Uso: python3 familia/ferramentas/gerar-icone-app.py klip app/src/main/res
 

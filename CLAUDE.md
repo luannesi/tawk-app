@@ -1,9 +1,9 @@
-# Instruções para agentes
+# Instructions for agents
 
-Antes de mudar qualquer coisa, leia as especificações em
-[luannesi/software-specs](https://github.com/luannesi/software-specs). Elas são obrigatórias.
+Before changing anything, read the specifications in
+[luannesi/software-specs](https://github.com/luannesi/software-specs). They are mandatory.
 
-- Regras comuns aos apps: [CONTRIBUTING.md](CONTRIBUTING.md) e [docs/adr/familia](docs/adr/familia/README.md)
-- Decisões deste app: [docs/adr/app](docs/adr/app/README.md)
-- Situação e pendências: [situacao-projeto.md](situacao-projeto.md)
-- Antes de enviar: `python3 ferramentas/conferir-nomes.py` e `ferramentas/base-familia.sh conferir`
+- Rules shared by the apps: [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/adr/family](docs/adr/family/README.md)
+- Decisions for this app: [docs/adr/app](docs/adr/app/README.md)
+- Status and open items: [project-status.md](project-status.md)
+- Before pushing: `python3 ferramentas/conferir-nomes.py` and `ferramentas/base-familia.sh conferir`

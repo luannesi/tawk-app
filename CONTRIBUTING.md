@@ -1,59 +1,65 @@
-# Como desenvolver
+# Contributing
 
-Siga as especificações de [luannesi/software-specs](https://github.com/luannesi/software-specs). Elas valem para todo software; este arquivo traz só o que é próprio dos apps.
+Follow the specifications in [luannesi/software-specs](https://github.com/luannesi/software-specs). They apply to all software; this file covers only what is specific to the apps.
 
-As mesmas regras valem para os cinco apps da família: Klip, Nyte, Lyst, Tawk e Skan.
+The same rules apply to the five apps in the family: Klip, Nyte, Lyst, Tawk, and Skan.
 
-## Fluxo
+## Workflow
 
-1. A `main` está sempre pronta para publicar. Nada entra nela sem pull request e CI verde.
-2. Crie uma branch curta a partir da `main`: `feat/assunto`, `fix/assunto`, `docs/assunto` ou `chore/assunto`.
-3. Abra o pull request, preencha o modelo e espere a CI.
-4. Atualize o `CHANGELOG.md` e o `situacao-projeto.md` no mesmo pull request. Se uma decisão mudou, inclua o ADR.
-5. Teste no celular pelo release **teste**, que a CI atualiza a cada pull request.
+1. `main` is always ready to publish. Nothing is merged without a pull request and passing CI.
+2. Create a short-lived branch from `main`: `feat/subject`, `fix/subject`, `docs/subject`, or `chore/subject`.
+3. Open the pull request, fill in the template, and wait for CI.
+4. Update `CHANGELOG.md` and `project-status.md` in the same pull request. If a decision changed, include the ADR.
+5. Test on a phone with the **teste** pre-release, which CI updates for pull requests opened from this repository.
+6. Raise `versionName` and `versionCode` for user-facing changes. Merging a new version into `main` publishes a release.
 
-## Nomes de arquivos
+## File names
 
-Minúsculas, sem acento, 2 a 5 palavras separadas por hífen: `assinatura-apk.md`. Arquivo que congela um momento leva a data na frente: `2026-12-23_SKAN_relatorio-teste_v01.pdf`. Só escapam os nomes exigidos por uma linguagem ou ferramenta. A CI confere com `python3 ferramentas/conferir-nomes.py` ([0012](docs/adr/familia/0012-especificacoes-e-nomes.md)).
+Lowercase, no accents, 2 to 5 words separated by hyphens: `apk-signing.md`. A file that freezes a moment starts with the date: `2026-12-23_SKAN_test-report_v01.pdf`. Only names required by a language or tool are exempt. CI checks this with `python3 ferramentas/conferir-nomes.py` ([0012](docs/adr/family/0012-specs-and-file-names.md)).
 
 ## Commits
 
-O autor do commit é o Luan (`Luan Nesi <10261330+luannesi@users.noreply.github.com>`), e o Claude entra como coautor, na última linha da mensagem: `Co-Authored-By: Claude <noreply@anthropic.com>`.
-
-[Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), em português, um assunto por commit:
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), in English, one subject per commit:
 `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `build:`, `ci:`, `chore:`.
 
-## Comandos
+Luan is the commit author, using his GitHub noreply address, and Claude is the co-author on the last line of the message: `Co-Authored-By: Claude <noreply@anthropic.com>`.
+
+## Commands
 
 ```bash
-./gradlew ktlintFormat          # arruma o estilo do código
-./gradlew testDebugUnitTest     # testes; imagens das telas em app/build/screenshots
-./gradlew :app:assemblePrevia   # versão de teste, que instala ao lado da normal
+./gradlew ktlintFormat          # fixes the code style
+./gradlew testDebugUnitTest     # tests; screenshots in app/build/screenshots
+./gradlew :app:assemblePrevia   # optimized build, the one published in releases
 ```
 
-## Decisões
+Without the signing key, a local build is signed with the Android debug key and does not install over the published app.
 
-- Da família: [docs/adr/familia](docs/adr/familia/README.md)
-- Deste app: [docs/adr/app](docs/adr/app/README.md)
+## Decisions
 
-## Base da família
+- Family: [docs/adr/family](docs/adr/family/README.md)
+- This app: [docs/adr/app](docs/adr/app/README.md)
 
-`familia/` traz tema, componentes, ícones e modos, e é igual em todos os repositórios. Para mudar algo nela:
+## Shared base
 
-1. Faça a mudança em um app, suba `familia/versao-base.txt` e rode `ferramentas/base-familia.sh somar`.
-2. Com a CI verde, leve para os outros: `ferramentas/base-familia.sh copiar ../outro-app`.
-3. Abra um pull request em cada um.
+`familia/` provides the theme, components, icons, and modes, and is identical in every repository. To change something in it:
 
-Antes de criar um componente no app, veja se ele já existe em `familia`. Se servir para dois apps, o lugar dele é lá.
+1. Make the change in one app, raise `familia/versao-base.txt`, and run `ferramentas/base-familia.sh somar`.
+2. Once CI passes, copy it to the others: `ferramentas/base-familia.sh copiar ../other-app`.
+3. Open a pull request in each one.
 
-## Telas novas
+Before creating a component in the app, check whether it already exists in `familia`. If it serves two apps, it belongs there.
 
-- Funciona nos três modos e nos temas claro e escuro.
-- Usa só cores, textos, espaços e ícones de `familia`.
-- Tem estado vazio, erro e carregando, quando fizer sentido.
-- Tem um só botão primário, e todo ícone sozinho tem descrição.
+## New screens
 
-## Segredos
+- Work in all three modes and in both light and dark themes.
+- Use only colors, text styles, spacing, and icons from `familia`.
+- Have empty, error, and loading states where they make sense.
+- Have a single primary button, and a description for every standalone icon.
 
-Chaves de assinatura, senhas e tokens nunca entram no repositório. A única exceção é a chave de teste em
-`familia/chave-de-teste`, que não protege nada.
+## Language
+
+Documentation is in American English. The user interface is in Brazilian Portuguese, so labels quoted in the docs appear in Portuguese. Some code comments, folders, and identifiers are also in Portuguese.
+
+## Secrets
+
+Signing keys, passwords, tokens, and personal email addresses never enter the repository. See [docs/apk-signing.md](docs/apk-signing.md).

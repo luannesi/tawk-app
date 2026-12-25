@@ -1,6 +1,6 @@
-# Licenças de terceiros
+# Third-party licenses
 
-Os ícones de interface (`AppIcons.kt`) vêm do [Lucide](https://lucide.dev), com o traço ajustado para 1,5.
+The interface icons (`AppIcons.kt`) come from [Lucide](https://lucide.dev), with the stroke adjusted to 1.5.
 
 ```
 ISC License
