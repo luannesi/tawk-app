@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.12.3] - 2026-12-25
+
+### Alterado
+- O nome do app não tem mais "teste".
+
 ## [0.12.2] - 2026-12-24
 
 ### Alterado
