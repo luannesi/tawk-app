@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Tawk</string>
     <string name="widget_record">Gravar reunião</string>
-    <string name="widget_recording">Gravando. Abrir a nota</string>
+    <string name="widget_recording">Parar a gravação</string>
+    <string name="recording_saved">Gravação parada. A nota está salva</string>
     <string name="widget_record_description">Começa a transcrever uma reunião com um toque</string>
 </resources>

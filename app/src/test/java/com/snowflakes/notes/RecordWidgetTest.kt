@@ -5,13 +5,17 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import br.luan.familia.R
+import com.snowflakes.notes.recording.RecordActivity
 import com.snowflakes.notes.recording.RecordWidget
 import com.snowflakes.notes.recording.RecordingManager
 import com.snowflakes.notes.recording.RecordingState
+import com.snowflakes.notes.recording.TranscriptionService
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -38,8 +42,16 @@ class RecordWidgetTest {
 
         RecordingManager.set(RecordingState(meetingId = 1))
         RecordWidget().refresh(context)
-        assertEquals("Gravando. Abrir a nota", view().findViewById<View>(R.id.familia_widget).contentDescription)
+        assertEquals("Parar a gravação", view().findViewById<View>(R.id.familia_widget).contentDescription)
         draw(view(), "9_widget_gravando")
+
+        // Gravando, o toque para a gravação e não abre o app.
+        view().findViewById<View>(R.id.familia_widget).performClick()
+        val tapped = shadowOf(context).nextStartedActivity
+        assertEquals(RecordActivity::class.java.name, tapped.component!!.className)
+        Robolectric.buildActivity(RecordActivity::class.java, tapped).create()
+        assertEquals(TranscriptionService.ACTION_STOP, shadowOf(context).nextStartedService.action)
+        assertNull(shadowOf(context).nextStartedActivity)
 
         RecordingManager.set(RecordingState())
         RecordWidget().refresh(context)
