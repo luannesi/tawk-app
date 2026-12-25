@@ -76,5 +76,5 @@ jobs:
         run: |
           gh release view teste >/dev/null 2>&1 ||
             gh release create teste --prerelease --title "Versão de teste" --target "${{ github.event.pull_request.base.sha }}" \
-              --notes "Gerada pela CI do pull request mais recente. Instala ao lado da versão normal, com o nome \"teste\"."
+              --notes "Gerada pela CI do pull request mais recente. Instala ao lado da versão normal."
           find baixado/saida -type f -print0 | xargs -0 gh release upload teste --clobber
