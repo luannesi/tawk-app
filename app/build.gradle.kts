@@ -21,8 +21,8 @@ android {
         applicationId = "com.snowflakes.notes"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.12.1"
+        versionCode = 15
+        versionName = "0.12.2"
     }
 
     // Chave fixa das versões publicadas, vinda do ambiente (docs/assinatura-apk.md).

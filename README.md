@@ -27,7 +27,7 @@ Instalação nova começa no **Minimal**. A troca fica em Ajustes e não apaga n
 | Nota | Só o texto transcrito | Notas e transcrição | Mais chat, participantes e pastas |
 | Notas com IA | Não | Pelo app Claude, modelo Geral | Escolha do modelo e chave da API opcional |
 
-O widget **Gravar reunião** e o aviso na hora da reunião funcionam em todos os modos. O aviso só pergunta: a transcrição começa quando você toca em Gravar.
+O widget **Gravar reunião** e o aviso na hora da reunião funcionam em todos os modos. Com a gravação em andamento, o símbolo do widget fica cheio e um toque para. O aviso só pergunta: a transcrição começa quando você toca em Gravar.
 
 ## Instalar
 

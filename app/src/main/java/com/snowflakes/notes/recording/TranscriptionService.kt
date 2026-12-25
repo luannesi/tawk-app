@@ -170,6 +170,8 @@ class TranscriptionService : Service() {
         val segment = "[${Moments.stamp()}] $clean\n"
         val id = meetingId
         app.appScope.launch { app.repository.appendTranscript(id, segment) }
+        // Já está gravado: não pode voltar como frase em andamento ao parar.
+        if (RecordingManager.state.value.meetingId == id) RecordingManager.set(RecordingState(meetingId = id))
     }
 
     private fun firstResult(bundle: Bundle?): String =
@@ -508,6 +510,8 @@ class TranscriptionService : Service() {
     }
 
     private fun stopEverything() {
+        // A frase em andamento ainda não virou trecho: sem isto, ela se perderia.
+        if (running) saveSegment(RecordingManager.state.value.partial)
         stopEngines()
         if (meetingId >= 0) {
             val id = meetingId

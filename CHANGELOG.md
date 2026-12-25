@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.12.2] - 2026-12-24
+
+### Alterado
+- Durante a gravação, o toque no widget para e salva a nota, sem abrir o app.
+
+### Corrigido
+- A frase que ainda estava sendo dita ao parar a gravação não se perde mais.
+
 ## [0.12.1] - 2026-12-24
 
 ### Alterado
