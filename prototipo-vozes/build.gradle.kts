@@ -25,16 +25,8 @@ android {
         versionName = "0.1.0"
         ndk { abiFilters += "arm64-v8a" }
     }
-    signingConfigs {
-        create("teste") {
-            storeFile = rootProject.file("familia/chave-de-teste/chave-teste.jks")
-            storePassword = "***"
-            keyAlias = "t"
-            keyPassword = "***"
-        }
-    }
     buildTypes {
-        release { signingConfig = signingConfigs.getByName("teste") }
+        release { signingConfig = signingConfigs.getByName("debug") }
     }
     // Os modelos são lidos direto do pacote.
     androidResources { noCompress += "onnx" }
